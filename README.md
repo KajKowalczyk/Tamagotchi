@@ -1,0 +1,2 @@
+# Tamagotchi_GIT
+
