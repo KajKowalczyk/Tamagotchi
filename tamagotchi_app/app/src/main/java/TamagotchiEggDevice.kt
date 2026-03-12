@@ -57,7 +57,7 @@ fun TamagotchiEggDevice() {
         // Screen placeholder, respecting the top alignment and CSS padding
         Box(
             modifier = Modifier
-                .padding(top = 30.dp) // From CSS
+                .padding(top = 80.dp) // From CSS
                 .size(150.dp, 150.dp)
                 .background(Color.DarkGray) // Changed for visibility
         )
