@@ -10,39 +10,39 @@ open class Character {
 
     //spadek statystyk
     fun tick() {
-        if (hunger > 0) hunger -= 1
-        if (thirst > 0) thirst -= 1
-        if (happiness > 0) happiness -= 1
-        fatigue += 1
+        hunger = (hunger - 1).coerceIn(0, 100)
+        thirst = (thirst - 1).coerceIn(0, 100)
+        happiness = (happiness - 1).coerceIn(0, 100)
+        fatigue = (fatigue + 1).coerceIn(0, 100)
     }
     //funkcja odpowiedzialna za karmienie
     fun feed() {
-        hunger = (hunger + 10).coerceAtMost(100)
-        happiness += 5
+        hunger = (hunger + 10).coerceIn(0, 100)
+        happiness = (happiness + 5).coerceIn(0, 100)
         weight += 1
     }
 
     //funkcja odpowiedzialna za nawodnienie
     fun drink() {
-        thirst -= 10
-        happiness += 2
+        thirst = (thirst + 10).coerceIn(0, 100)
+        happiness = (happiness + 2).coerceIn(0, 100)
     }
 
     //funkcja odpowiedzialna za zabawę
     fun play() {
-        happiness += 10
-        fatigue += 15
+        happiness = (happiness + 10).coerceIn(0, 100)
+        fatigue = (fatigue + 15).coerceIn(0, 100)
     }
 
     //funkcja odpowiedzialna za spanie
     fun sleep() {
-        fatigue += 10 //per minute
+        fatigue = (fatigue - 10).coerceIn(0, 100)
     }
 
     fun aging() {
         age += 1
     }
     fun status(): String {
-        return "Hunger: $hunger Thirst: $thirst Happiness: $happiness"
+        return "Głód: $hunger Nawodnienie: $thirst Szczęście: $happiness Zmęczenie: $fatigue Wiek: $age Waga: $weight"
     }
 }
