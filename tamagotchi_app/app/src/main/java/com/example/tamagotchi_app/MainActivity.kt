@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+//Tutaj po prostu grafika calego ekranu i zmieniasz
 fun TamagotchiScreen(
     statusText: String,
     onFeed: () -> Unit,
