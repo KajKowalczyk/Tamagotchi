@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     private var initialSteps = -1f
     private var isCounting = false
 
+
+
     private val tickRunnable = object : Runnable {
         override fun run() {
             character.tick()
@@ -125,6 +127,10 @@ fun TamagotchiScreen(
     onSleep: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
+    TamagotchiDevice()
+
+
     Column(modifier = modifier.padding(16.dp)) {
 
         Text(text = "Tamagotchi Status:")
