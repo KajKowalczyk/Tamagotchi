@@ -16,11 +16,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchi_app.ui.theme.Tamagotchi_appTheme
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
     private val character = Character()
-    private val handler = Handler(Looper.getMainLooper())
 
     private val status = mutableStateOf(character.status())
 
@@ -28,20 +28,6 @@ class MainActivity : ComponentActivity() {
     private val steps = mutableStateOf(0f)
     private var initialSteps = -1f
     private var isCounting = false
-
-    private val tickRunnable = object : Runnable {
-        override fun run() {
-            character.tick()
-
-            if (isCounting) {
-                steps.value = stepsManager.totalSteps - initialSteps
-            }
-
-            status.value = character.status()
-
-            handler.postDelayed(this, 1000)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,10 +50,18 @@ class MainActivity : ComponentActivity() {
         }
 
         enableEdgeToEdge()
-        handler.post(tickRunnable)
-
         setContent {
             Tamagotchi_appTheme {
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(1000)
+                        character.tick()
+                        if (isCounting) {
+                            steps.value = stepsManager.totalSteps - initialSteps
+                        }
+                        status.value = character.status()
+                    }
+                }
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TamagotchiScreen(
                         statusText = status.value,
@@ -106,7 +100,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        handler.removeCallbacks(tickRunnable)
         stepsManager.stop()
     }
 }
