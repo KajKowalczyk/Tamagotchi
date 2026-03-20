@@ -68,9 +68,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Tamagotchi_appTheme {
-
-                val tamagotchi = TamagotchiEggDevice()
-                tamagotchi.Display(screenDrawable = R.drawable.screen_static)
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TamagotchiScreen(
                         statusText = status.value,
