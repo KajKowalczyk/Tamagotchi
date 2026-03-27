@@ -22,8 +22,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -57,51 +55,54 @@ fun TamagotchiDevice(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Animacja jajka
-        AnimatedEgg()
-    }
 
-    //blank Box ktory bedzie sluzyl jako placeholder przyciskow
-    Box(
-        modifier = Modifier
-            .width(238.dp)
-            .height(105.dp)
-            .offset(y = (-253).dp)
-            .offset(x = (50).dp)
-            .background(Color.Red.copy(alpha = 0.3f))
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) { showButtons = !showButtons },
-        contentAlignment = Alignment.Center
-    ) {
-        AnimatedVisibility(
-            visible = showButtons,
-            enter = fadeIn() + scaleIn(),
-            exit = fadeOut() + scaleOut()
+            AnimatedEgg()
+
+
+
+        //blank Box ktory bedzie sluzyl jako placeholder przyciskow
+        Box(
+
+            modifier = Modifier
+                .align(Alignment.Center)
+                .width(219.dp)
+                .height(145.dp)
+               // .offset(y = (35).dp)
+               // .offset(x = (15).dp)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { showButtons = !showButtons },
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            AnimatedVisibility(
+                visible = showButtons,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut()
             ) {
-                Row(
-                    Modifier.padding(10.dp)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    TamagotchiButton(R.drawable.button_eat, "Feed") {
-                        onFeed(); showButtons = false
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    ) {
+                        TamagotchiButton(R.drawable.button_eat, "Feed") {
+                            onFeed(); showButtons = false
+                        }
+                        TamagotchiButton(R.drawable.button_drink, "Drink") {
+                            onDrink(); showButtons = false
+                        }
                     }
-                    TamagotchiButton(R.drawable.button_drink, "Drink") {
-                        onDrink(); showButtons = false
-                    }
-                }
-                Row (
-                    Modifier.padding(10.dp)
-                ) {
-                    TamagotchiButton(R.drawable.button_play, "Play") {
-                        onPlay(); showButtons = false
-                    }
-                    TamagotchiButton(R.drawable.button_sleep, "Sleep") {
-                        onSleep(); showButtons = false
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp)
+                    ) {
+                        TamagotchiButton(R.drawable.button_play, "Play") {
+                            onPlay(); showButtons = false
+                        }
+                        TamagotchiButton(R.drawable.button_sleep, "Sleep") {
+                            onSleep(); showButtons = false
+                        }
                     }
                 }
             }
@@ -110,22 +111,23 @@ fun TamagotchiDevice(
 }
 
 @Composable
-fun TamagotchiButton(buttonIcon: Int, contentDescription: String, onClick: () -> Unit) {
+fun TamagotchiButton(buttonIcon: Int, desc: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .size(32.dp)
-            //ucina mi w circle shape - czyli tak jak sa buttons
+            .size(62.dp)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
 
     ) {
         Image(
             painter = painterResource(id = buttonIcon),
-            contentDescription = contentDescription,
-            modifier = Modifier.size(32.dp)
+            contentDescription = desc,
+            modifier = Modifier.size(62.dp)
         )
     }
 }
+
+
 @Composable
 fun AnimatedEgg() {
     val frames = listOf(
@@ -137,18 +139,32 @@ fun AnimatedEgg() {
     )
 
     var currentFrame by remember { mutableIntStateOf(0) }
+    var eggHatched by remember { mutableStateOf(false) }
 
     //Rozbijajace sie jajko frame by frame
     LaunchedEffect(Unit) {
-        while (true) {
+        while (currentFrame < frames.size - 1) {
             delay(500) // czas kiedy przechodzi do kolejnej
-            currentFrame = (currentFrame + 1) % frames.size
+            currentFrame++
         }
+        eggHatched = true
     }
 
-    Image(
-        painter = painterResource(id = frames[currentFrame]),
-        contentDescription = "Animated Egg",
-        modifier = Modifier.size(150.dp)
-    )
+    if  (eggHatched) {
+        Image(
+            painter = painterResource(id = R.drawable.tamagotchi_idle),
+            contentDescription = "Tamagotchi Idle",
+            modifier = Modifier.size(100.dp)
+        )
+    } else {
+        Image(
+            painter = painterResource(id = frames[currentFrame]),
+            contentDescription = "Animated Egg",
+            modifier = Modifier.size(60.dp)
+        )
+    }
+    }
+
+fun Tamagotchi_Pet(eggHatched: Boolean){
+    //tutaj bedzie pozniej (raczej) zmieniajacy sie wyglad pecika jak jest glodny,smutny,spiacy itp.
 }
