@@ -128,45 +128,41 @@ fun TamagotchiScreen(
     modifier: Modifier = Modifier
 ) {
 
-    TamagotchiDevice()
 
 
-    Column(modifier = modifier.padding(16.dp)) {
 
-        Text(text = "Tamagotchi Status:")
-        Text(text = statusText)
+    Column(
+        modifier = modifier
 
-        Spacer(modifier = Modifier.height(16.dp))
+    ) {
+        //TamagotchiDevice bierze faktyczne funkcje z Character i se wpisuje
+        TamagotchiDevice(
+            onFeed = onFeed,
+            onDrink = onDrink,
+            onPlay = onPlay,
+            onSleep = onSleep
+        )
+            Text(text = "Tamagotchi Status:")
+            Text(text = statusText)
 
-        Text(text = "Kroki od startu: $steps")
+            Spacer(modifier = Modifier.height(16.dp))
 
-        Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Kroki od startu: $steps")
 
-        Row {
-            Button(onClick = onStart, enabled = !isCounting) {
-                Text("Start")
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row {
+                Button(onClick = onStart, enabled = !isCounting) {
+                    Text("Start")
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Button(onClick = onStop, enabled = isCounting) {
+                    Text("Stop")
+                }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(onClick = onStop, enabled = isCounting) {
-                Text("Stop")
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(onClick = onFeed) {
-            Text("Nakarm")
-        }
-        Button(onClick = onDrink) {
-            Text("Daj pić")
-        }
-        Button(onClick = onPlay) {
-            Text("Baw się")
-        }
-        Button(onClick = onSleep) {
-            Text("Śpij")
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
-}
