@@ -1,10 +1,9 @@
 package com.example.tamagotchi_app
 
 import android.Manifest
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,48 +15,39 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchi_app.ui.theme.Tamagotchi_appTheme
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
-    private val character = Character()
-    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var prefs: SharedPreferences
 
-    private val status = mutableStateOf(character.status())
+    private val character = Character()
+    private val status = mutableStateOf("")
 
     private lateinit var stepsManager: StepsManager
     private val steps = mutableStateOf(0f)
     private var initialSteps = -1f
-    private var isCounting = false
-
-
-
-    private val tickRunnable = object : Runnable {
-        override fun run() {
-            character.tick()
-
-            if (isCounting) {
-                steps.value = stepsManager.totalSteps - initialSteps
-            }
-
-            status.value = character.status()
-
-            handler.postDelayed(this, 1000)
-        }
-    }
+    private val isCounting = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // 🔥 INIT PREFS
+        prefs = getSharedPreferences("tamagotchi_prefs", MODE_PRIVATE)
+
+        // 🔥 LOAD DATA
+        loadData()
+        status.value = character.status()
+
         stepsManager = StepsManager(this)
 
         stepsManager.onStepsChanged = { current ->
-            if (isCounting && initialSteps < 0) {
+            if (isCounting.value && initialSteps < 0) {
                 initialSteps = current
                 steps.value = 0f
             }
         }
 
-        // NIE WIEM CZY TO POTRZEBNE CHAT GPT TO ZROBIL BO NIE CHCIALO LICZYC
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             requestPermissions(
                 arrayOf(Manifest.permission.ACTIVITY_RECOGNITION),
@@ -66,21 +56,36 @@ class MainActivity : ComponentActivity() {
         }
 
         enableEdgeToEdge()
-        handler.post(tickRunnable)
-
         setContent {
             Tamagotchi_appTheme {
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(1000)
+
+                        character.tick()
+
+                        if (isCounting.value) {
+                            steps.value = stepsManager.totalSteps - initialSteps
+                        }
+
+                        status.value = character.status()
+
+                        // 🔥 SAVE DATA EVERY SECOND
+                        saveData()
+                    }
+                }
+
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TamagotchiScreen(
                         statusText = status.value,
                         steps = steps.value.toInt(),
-                        isCounting = isCounting,
+                        isCounting = isCounting.value,
                         onStart = {
-                            isCounting = true
+                            isCounting.value = true
                             stepsManager.start()
                         },
                         onStop = {
-                            isCounting = false
+                            isCounting.value = false
                             stepsManager.stop()
                         },
                         onFeed = {
@@ -108,10 +113,39 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        handler.removeCallbacks(tickRunnable)
         stepsManager.stop()
+        saveData() // 🔥 dodatkowy zapis przy zamknięciu
+    }
+    // 🔥 SAVE FUNCTION
+    private fun saveData() {
+        prefs.edit().apply {
+            putInt("hunger", character.hunger)
+            putInt("thirst", character.thirst)
+            putInt("happiness", character.happiness)
+            putInt("fatigue", character.fatigue)
+            putInt("age", character.age)
+            putInt("weight", character.weight)
+
+            putFloat("steps", steps.value)
+            putFloat("initialSteps", initialSteps)
+
+            apply()
+        }
+    }
+
+    // 🔥 LOAD FUNCTION
+    private fun loadData() {
+        character.hunger = prefs.getInt("hunger", 50)
+        character.thirst = prefs.getInt("thirst", 50)
+        character.happiness = prefs.getInt("happiness", 50)
+        character.fatigue = prefs.getInt("fatigue", 0)
+        character.age = prefs.getInt("age", 0)
+        character.weight = prefs.getInt("weight", 5)
+        steps.value = prefs.getFloat("steps", 0f)
+        initialSteps = prefs.getFloat("initialSteps", -1f)
     }
 }
+
 
 @Composable
 //Tutaj po prostu grafika calego ekranu i zmieniasz
