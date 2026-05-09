@@ -164,7 +164,3 @@ fun AnimatedEgg() {
         )
     }
     }
-
-fun Tamagotchi_Pet(eggHatched: Boolean){
-    //tutaj bedzie pozniej (raczej) zmieniajacy sie wyglad pecika jak jest glodny,smutny,spiacy itp.
-}
