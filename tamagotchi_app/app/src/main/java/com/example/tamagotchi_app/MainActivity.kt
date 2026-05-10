@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var prefs: SharedPreferences
 
     private val character = Character()
-    private val status = mutableStateOf("")
+    private val stats = mutableStateOf(character.getStats())
 
     private lateinit var stepsManager: StepsManager
     private val steps = mutableStateOf(0f)
@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
 
         // 🔥 LOAD DATA
         loadData()
-        status.value = character.status()
+        stats.value = character.getStats()
 
         stepsManager = StepsManager(this)
 
@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                             steps.value = stepsManager.totalSteps - initialSteps
                         }
 
-                        status.value = character.status()
+                        stats.value = character.getStats()
 
                         // 🔥 SAVE DATA EVERY SECOND
                         saveData()
@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TamagotchiScreen(
-                        statusText = status.value,
+                        stats = stats.value,
                         steps = steps.value.toInt(),
                         isCounting = isCounting.value,
                         onStart = {
@@ -90,19 +90,19 @@ class MainActivity : ComponentActivity() {
                         },
                         onFeed = {
                             character.feed()
-                            status.value = character.status()
+                            stats.value = character.getStats()
                         },
                         onDrink = {
                             character.drink()
-                            status.value = character.status()
+                            stats.value = character.getStats()
                         },
                         onPlay = {
                             character.play()
-                            status.value = character.status()
+                            stats.value = character.getStats()
                         },
                         onSleep = {
                             character.sleep()
-                            status.value = character.status()
+                            stats.value = character.getStats()
                         },
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -150,7 +150,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 //Tutaj po prostu grafika calego ekranu i zmieniasz
 fun TamagotchiScreen(
-    statusText: String,
+    stats: CharacterStats,
     steps: Int,
     isCounting: Boolean,
     onStart: () -> Unit,
@@ -177,7 +177,12 @@ fun TamagotchiScreen(
             onSleep = onSleep
         )
             Text(text = "Tamagotchi Status:")
-            Text(text = statusText)
+            Text(text = "Głód: ${stats.hunger}")
+            Text(text = "Nawodnienie: ${stats.thirst}")
+            Text(text = "Szczęście: ${stats.happiness}")
+            Text(text = "Zmęczenie: ${stats.fatigue}")
+            Text(text = "Wiek: ${stats.age}")
+            Text(text = "Waga: ${stats.weight}")
 
             Spacer(modifier = Modifier.height(16.dp))
 

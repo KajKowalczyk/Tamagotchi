@@ -1,7 +1,5 @@
 package com.example.tamagotchi_app
 
-import android.content.Context.MODE_PRIVATE
-
 //Zapisywanie statystyk w cookies niech bedzie (na przyszłość)
 open class Character {
     var hunger: Int = 50
@@ -44,7 +42,24 @@ open class Character {
     fun aging() {
         age += 1
     }
-    fun status(): String {
-        return "Głód: $hunger Nawodnienie: $thirst Szczęście: $happiness Zmęczenie: $fatigue Wiek: $age Waga: $weight"
+
+    fun getStats(): CharacterStats {
+        return CharacterStats(
+            hunger = hunger,
+            thirst = thirst,
+            happiness = happiness,
+            fatigue = fatigue,
+            age = age,
+            weight = weight
+        )
     }
 }
+
+data class CharacterStats(
+    val hunger: Int,
+    val thirst: Int,
+    val happiness: Int,
+    val fatigue: Int,
+    val age: Int,
+    val weight: Int
+)

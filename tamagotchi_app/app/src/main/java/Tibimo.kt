@@ -18,11 +18,12 @@ data class Tibimo(
 //Tibimo.IDLE -> listOf(//R.drawable.tibimo_idle1
 //...
 
-@Composable
-fun AnimatedPet(
-    stage: TibimoStage,
-    mood: TibimoMood,
-    modifier: Modifier = Modifier
-){
-
-}
+//Komentarze na tym bo wywala blad do poprawy
+//@Composable
+//fun AnimatedPet(
+//    stage: TibimoStage,
+//    mood: TibimoMood,
+//    modifier: Modifier = Modifier
+//){
+//
+//}
