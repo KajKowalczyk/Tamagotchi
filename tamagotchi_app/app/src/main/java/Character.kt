@@ -29,6 +29,7 @@ open class Character {
     }
 
     //funkcja odpowiedzialna za zabawę
+    //Połączyć z krokomierzem aby ustalić ile kroków = 100 happiness
     fun play() {
         happiness = (happiness + 10).coerceIn(0, 100)
         fatigue = (fatigue + 15).coerceIn(0, 100)
@@ -38,11 +39,12 @@ open class Character {
     fun sleep() {
         fatigue = (fatigue - 10).coerceIn(0, 100)
     }
-    //Funkcja jeszcze nie ma zastosowania
+    //Funkcja jeszcze nie ma zastosowania, dodać trzeba aby w końcu dodawało wiek, który będzie wpływał
+    //Na szybkość spadania statystyk oraz żeby podpiąć wygląd dziecka/doroslego/starego
     fun aging() {
         age += 1
     }
-
+//Wypluwanie wartości statystyk
     fun getStats(): CharacterStats {
         return CharacterStats(
             hunger = hunger,
@@ -54,7 +56,7 @@ open class Character {
         )
     }
 }
-
+// Klasa przechowująca dane statystyk
 data class CharacterStats(
     val hunger: Int,
     val thirst: Int,

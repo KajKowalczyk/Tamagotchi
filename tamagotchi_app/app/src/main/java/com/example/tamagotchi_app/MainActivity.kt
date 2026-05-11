@@ -32,10 +32,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 🔥 INIT PREFS
+        // Inicjalizacja shared preferences
         prefs = getSharedPreferences("tamagotchi_prefs", MODE_PRIVATE)
 
-        // 🔥 LOAD DATA
+        // Wczytywanie statystyk
         loadData()
         stats.value = character.getStats()
 
@@ -47,14 +47,13 @@ class MainActivity : ComponentActivity() {
                 steps.value = 0f
             }
         }
-
+        //Zobaczyć czy da się jakoś to obejść bo w teorii to jest niepotrzebne
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             requestPermissions(
                 arrayOf(Manifest.permission.ACTIVITY_RECOGNITION),
                 100
             )
         }
-
         enableEdgeToEdge()
         setContent {
             Tamagotchi_appTheme {
@@ -70,7 +69,7 @@ class MainActivity : ComponentActivity() {
 
                         stats.value = character.getStats()
 
-                        // 🔥 SAVE DATA EVERY SECOND
+                        // Zmienić to bo będzie wysypywać aplikacjie nie co sekundę tylko (30 - 60 sekund)
                         saveData()
                     }
                 }
@@ -114,9 +113,9 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         stepsManager.stop()
-        saveData() // 🔥 dodatkowy zapis przy zamknięciu
+        saveData()
     }
-    // 🔥 SAVE FUNCTION
+    // Funkcja, która zapisuje statystyki
     private fun saveData() {
         prefs.edit().apply {
             putInt("hunger", character.hunger)
@@ -133,7 +132,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // 🔥 LOAD FUNCTION
+    // funkcja która odpowiada za wczytanie statystyk po ponownym odpaleniu aplikacji
+    // Zrobić coś w stylu żeby cały czas spadało a nie tylko jak aplikacja jest aktywna,
+    // jakieś obliczanie ile czasu minęło od ostatniego odpalenia czy coś podobne.
     private fun loadData() {
         character.hunger = prefs.getInt("hunger", 50)
         character.thirst = prefs.getInt("thirst", 50)
@@ -148,7 +149,8 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-//Tutaj po prostu grafika calego ekranu i zmieniasz
+//Tutaj po prostu grafika calego ekranu i zmieniasz, tutaj możesz wszystko zmieniać tylko
+//Przyciski się mogą wywalić na plecy jak je usuniesz i funkcje nie będą działać
 fun TamagotchiScreen(
     stats: CharacterStats,
     steps: Int,
