@@ -1,11 +1,11 @@
 package com.example.tamagotchi_app
 
-//DODAĆ FUNKCJE ORAZ STATYSTYKE ODPOWIEDZIALNA ZA CZYSTOŚĆ
 open class Character {
     var hunger: Int = 50
     var thirst: Int = 50
     var happiness: Int = 50
     var fatigue: Int = 0
+    var cleanliness: Int = 50
     var age: Int = 0
     var weight: Int = 5
     //spadek statystyk
@@ -22,6 +22,10 @@ open class Character {
         fatigue = (fatigue + 1).coerceIn(0, 100)
     }
 
+    fun cleanlinessTick() {
+        cleanliness = (cleanliness - 1).coerceIn(0, 100)
+    }
+
     //funkcja odpowiedzialna za karmienie
     fun feed() {
         hunger = (hunger + 10).coerceIn(0, 100)
@@ -34,9 +38,13 @@ open class Character {
         thirst = (thirst + 10).coerceIn(0, 100)
         happiness = (happiness + 2).coerceIn(0, 100)
     }
+    fun clean() {
+        cleanliness = (cleanliness + 10).coerceIn(0, 100)
+        happiness = (happiness + 2).coerceIn(0, 100)
+    }
 
     //funkcja odpowiedzialna za zabawę
-    //Połączyć z krokomierzem aby ustalić ile kroków = 100 happiness
+    //chb do wywalenia bo krokomierz juz nabija
     fun play() {
         happiness = (happiness + 10).coerceIn(0, 100)
         fatigue = (fatigue + 15).coerceIn(0, 100)
@@ -48,6 +56,8 @@ open class Character {
     }
     //Funkcja jeszcze nie ma zastosowania, dodać trzeba aby w końcu dodawało wiek, który będzie wpływał
     //Na szybkość spadania statystyk oraz żeby podpiąć wygląd dziecka/doroslego/starego
+    //1 rok = 1 dzień IRL
+    //zrobic jak marcelina wroci
     fun aging() {
         age += 1
     }
@@ -59,7 +69,8 @@ open class Character {
             happiness = happiness,
             fatigue = fatigue,
             age = age,
-            weight = weight
+            weight = weight,
+            cleanliness = cleanliness
         )
     }
 
@@ -71,5 +82,6 @@ data class CharacterStats(
     val happiness: Int,
     val fatigue: Int,
     val age: Int,
-    val weight: Int
+    val weight: Int,
+    val cleanliness: Int
 )
