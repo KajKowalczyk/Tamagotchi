@@ -9,13 +9,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchi_app.ui.theme.Tamagotchi_appTheme
 import kotlinx.coroutines.delay
+import java.time.LocalDate
+import android.util.Log
+import kotlin.math.ceil
 
 class MainActivity : ComponentActivity() {
 
@@ -26,25 +31,42 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var stepsManager: StepsManager
     private val steps = mutableStateOf(0f)
-    private var initialSteps = -1f
+    private var initialSteps = 0f
     private val isCounting = mutableStateOf(false)
+    private val dailyStepsGoal = mutableStateOf(8000)
+    private val goalReachedToday = mutableStateOf(false)
+    private var dailyGoalDate: String = LocalDate.now().toString()
+    private var hungerTimer = 0
+    private var thirstTimer = 0
+    private var happinessTimer = 0
+    private var fatigueTimer = 0
+    private var closingTime: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val currentTime = System.currentTimeMillis()
 
         // Inicjalizacja shared preferences
         prefs = getSharedPreferences("tamagotchi_prefs", MODE_PRIVATE)
 
         // Wczytywanie statystyk
         loadData()
+
+        // Obliczanie czasu online wywoływanie
+        val ticks = calculateOfflineTicks(closingTime)
+        applyOfflineTicks(ticks)
+        // Sprawdzam czy działa dobrze obliczanie (można później wywalić)
+        Log.d("TimeDebug", "Offline ticks: $ticks")
+
         stats.value = character.getStats()
 
         stepsManager = StepsManager(this)
+        isCounting.value = true
+        stepsManager.start()
 
         stepsManager.onStepsChanged = { current ->
-            if (isCounting.value && initialSteps < 0) {
-                initialSteps = current
-                steps.value = 0f
+            if (isCounting.value) {
+                steps.value = (current - initialSteps).coerceAtLeast(0f)
             }
         }
         //Zobaczyć czy da się jakoś to obejść bo w teorii to jest niepotrzebne
@@ -60,11 +82,39 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) {
                     while (true) {
                         delay(1000)
-
-                        character.tick()
+                        resetDailyGoalIfNeeded()
+                        //Liczenie ile sekund minęło
+                        happinessTimer += 1
+                        hungerTimer += 1
+                        thirstTimer += 1
+                        fatigueTimer += 1
+                        //Co upłynięcie sekund niech spada
+                        if (happinessTimer >= 3){
+                            character.happinessTick()
+                            happinessTimer = 0
+                        }
+                        if (hungerTimer >= 5) {
+                            character.hungerTick()
+                            hungerTimer = 0
+                        }
+                        if (thirstTimer >= 5) {
+                            character.thirstTick()
+                            thirstTimer = 0
+                        }
+                        if (fatigueTimer >= 15){
+                            character.fatigueTick()
+                            fatigueTimer = 0
+                        }
 
                         if (isCounting.value) {
-                            steps.value = stepsManager.totalSteps - initialSteps
+                            steps.value = (stepsManager.totalSteps - initialSteps).coerceAtLeast(0f)
+                            if (!goalReachedToday.value && steps.value >= dailyStepsGoal.value) {
+                                goalReachedToday.value = true
+                            }
+                        }
+
+                        if (goalReachedToday.value) {
+                            character.happiness = 100
                         }
 
                         stats.value = character.getStats()
@@ -78,9 +128,14 @@ class MainActivity : ComponentActivity() {
                     TamagotchiScreen(
                         stats = stats.value,
                         steps = steps.value.toInt(),
+                        dailyStepsGoal = dailyStepsGoal.value,
+                        goalReachedToday = goalReachedToday.value,
                         isCounting = isCounting.value,
                         onStart = {
                             isCounting.value = true
+                            if (stepsManager.totalSteps > 0f) {
+                                initialSteps = stepsManager.totalSteps - steps.value
+                            }
                             stepsManager.start()
                         },
                         onStop = {
@@ -102,6 +157,10 @@ class MainActivity : ComponentActivity() {
                         onSleep = {
                             character.sleep()
                             stats.value = character.getStats()
+                        },
+                        onDailyGoalChange = { newGoal ->
+                            dailyStepsGoal.value = newGoal.coerceAtLeast(1)
+                            goalReachedToday.value = steps.value >= dailyStepsGoal.value
                         },
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -127,8 +186,22 @@ class MainActivity : ComponentActivity() {
 
             putFloat("steps", steps.value)
             putFloat("initialSteps", initialSteps)
+            putInt("dailyStepsGoal", dailyStepsGoal.value)
+            putBoolean("goalReachedToday", goalReachedToday.value)
+            putString("dailyGoalDate", dailyGoalDate)
+            putLong("closingTime", System.currentTimeMillis())
 
             apply()
+        }
+    }
+
+    private fun resetDailyGoalIfNeeded() {
+        val today = LocalDate.now().toString()
+        if (dailyGoalDate != today) {
+            dailyGoalDate = today
+            goalReachedToday.value = false
+            initialSteps = stepsManager.totalSteps
+            steps.value = 0f
         }
     }
 
@@ -143,8 +216,45 @@ class MainActivity : ComponentActivity() {
         character.age = prefs.getInt("age", 0)
         character.weight = prefs.getInt("weight", 5)
         steps.value = prefs.getFloat("steps", 0f)
-        initialSteps = prefs.getFloat("initialSteps", -1f)
+        initialSteps = prefs.getFloat("initialSteps", 0f)
+        dailyStepsGoal.value = prefs.getInt("dailyStepsGoal", 8000)
+        goalReachedToday.value = prefs.getBoolean("goalReachedToday", false)
+        dailyGoalDate = prefs.getString("dailyGoalDate", LocalDate.now().toString()) ?: LocalDate.now().toString()
+        closingTime = prefs.getLong("closingTime", System.currentTimeMillis())
+
+        if (dailyGoalDate != LocalDate.now().toString()) {
+            dailyGoalDate = LocalDate.now().toString()
+            goalReachedToday.value = false
+            steps.value = 0f
+        }
     }
+
+
+    data class OfflineTicks(
+        val hunger: Int,
+        val thirst: Int,
+        val happiness: Int,
+        val fatigue: Int
+    )
+
+    private fun calculateOfflineTicks(closingTime: Long): OfflineTicks {
+        val elapsedMillis = System.currentTimeMillis() - closingTime
+        val elapsedSeconds = maxOf(0L, elapsedMillis / 1000L)
+        return OfflineTicks(
+            hunger = (elapsedSeconds / 5L).toInt(),
+            thirst = (elapsedSeconds / 5L).toInt(),
+            happiness = (elapsedSeconds / 3L).toInt(),
+            fatigue = (elapsedSeconds / 15L).toInt()
+        )
+    }
+
+    private fun applyOfflineTicks(ticks: OfflineTicks) {
+        character.hunger = (character.hunger - ticks.hunger).coerceIn(0, 100)
+        character.thirst = (character.thirst - ticks.thirst).coerceIn(0, 100)
+        character.happiness = (character.happiness - ticks.happiness).coerceIn(0, 100)
+        character.fatigue = (character.fatigue + ticks.fatigue).coerceIn(0, 100) // plus!
+    }
+
 }
 
 
@@ -154,6 +264,8 @@ class MainActivity : ComponentActivity() {
 fun TamagotchiScreen(
     stats: CharacterStats,
     steps: Int,
+    dailyStepsGoal: Int,
+    goalReachedToday: Boolean,
     isCounting: Boolean,
     onStart: () -> Unit,
     onStop: () -> Unit,
@@ -161,8 +273,10 @@ fun TamagotchiScreen(
     onDrink: () -> Unit,
     onPlay: () -> Unit,
     onSleep: () -> Unit,
+    onDailyGoalChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var dailyGoalInput by remember(dailyStepsGoal) { mutableStateOf(dailyStepsGoal.toString()) }
 
 
 
@@ -189,6 +303,32 @@ fun TamagotchiScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(text = "Kroki od startu: $steps")
+            Text(text = "Cel dzienny kroków: $dailyStepsGoal")
+            Text(
+                text = if (goalReachedToday) {
+                    "Cel osiągnięty - Tamagotchi szczęśliwe do końca dnia!"
+                } else {
+                    "Do celu brakuje: ${(dailyStepsGoal - steps).coerceAtLeast(0)}"
+                }
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = dailyGoalInput,
+                onValueChange = { value ->
+                    val filtered = value.filter { it.isDigit() }
+                    dailyGoalInput = filtered
+                    filtered.toIntOrNull()?.let { parsed ->
+                        if (parsed > 0) {
+                            onDailyGoalChange(parsed)
+                        }
+                    }
+                },
+                label = { Text("Ustaw cel kroków (domyślnie 8000)") },
+                keyboardOptions = KeyboardOptions.Default,
+                singleLine = true
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 

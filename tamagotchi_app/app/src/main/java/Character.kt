@@ -1,6 +1,6 @@
 package com.example.tamagotchi_app
 
-//Zapisywanie statystyk w cookies niech bedzie (na przyszłość)
+//DODAĆ FUNKCJE ORAZ STATYSTYKE ODPOWIEDZIALNA ZA CZYSTOŚĆ
 open class Character {
     var hunger: Int = 50
     var thirst: Int = 50
@@ -9,12 +9,19 @@ open class Character {
     var age: Int = 0
     var weight: Int = 5
     //spadek statystyk
-    fun tick() {
+    fun hungerTick(){
         hunger = (hunger - 1).coerceIn(0, 100)
+    }
+    fun thirstTick(){
         thirst = (thirst - 1).coerceIn(0, 100)
+    }
+    fun happinessTick(){
         happiness = (happiness - 1).coerceIn(0, 100)
+    }
+    fun fatigueTick(){
         fatigue = (fatigue + 1).coerceIn(0, 100)
     }
+
     //funkcja odpowiedzialna za karmienie
     fun feed() {
         hunger = (hunger + 10).coerceIn(0, 100)
@@ -55,6 +62,7 @@ open class Character {
             weight = weight
         )
     }
+
 }
 // Klasa przechowująca dane statystyk
 data class CharacterStats(
