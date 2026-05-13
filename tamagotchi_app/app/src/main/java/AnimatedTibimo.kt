@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -57,7 +58,45 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
 
     Image(
         painter = painterResource(id = frames[currentFrame]),
-        contentDescription = "Tibimo $state",
+        contentDescription = "Tibimo $state $lifeStage",
         modifier = Modifier.size(100.dp)
     )
+}
+
+
+@Composable
+fun AnimatedEgg() {
+    val frames = listOf(
+        R.drawable.egg,
+        R.drawable.egg1,
+        R.drawable.egg2,
+        R.drawable.egg4,
+        R.drawable.egg6
+    )
+
+    var currentFrame by remember { mutableIntStateOf(0) }
+    var eggHatched by remember { mutableStateOf(false) }
+
+    //Rozbijajace sie jajko frame by frame
+    LaunchedEffect(Unit) {
+        while (currentFrame < frames.size - 1) {
+            delay(500) // czas kiedy przechodzi do kolejnej
+            currentFrame++
+        }
+        eggHatched = true
+    }
+
+    if  (eggHatched) {
+        Image(
+            painter = painterResource(id = R.drawable.tamagotchi_idle),
+            contentDescription = "Tamagotchi Idle",
+            modifier = Modifier.size(100.dp)
+        )
+    } else {
+        Image(
+            painter = painterResource(id = frames[currentFrame]),
+            contentDescription = "Animated Egg",
+            modifier = Modifier.size(60.dp)
+        )
+    }
 }

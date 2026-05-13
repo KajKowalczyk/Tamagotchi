@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.padding
 
 @Composable
 fun TamagotchiDevice(
-    //placeholdery funkcji zeby weszly clean icony itp
+    //placeholdery funkcji zeby weszly clean icony it
     onFeed: () -> Unit,
     onDrink: () -> Unit,
     onPlay: () -> Unit,
@@ -111,6 +111,17 @@ fun TamagotchiDevice(
 }
 
 @Composable
+fun ThoughtBubble(bubble: String) {
+    AnimatedVisibility(
+        visible = bubble != null,
+        enter   = fadeIn() + scaleIn(),
+        exit    = fadeOut() + scaleOut()
+
+    ) {
+
+    }
+}
+@Composable
 fun TamagotchiButton(buttonIcon: Int, desc: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
@@ -126,41 +137,3 @@ fun TamagotchiButton(buttonIcon: Int, desc: String, onClick: () -> Unit) {
         )
     }
 }
-
-
-@Composable
-fun AnimatedEgg() {
-    val frames = listOf(
-        R.drawable.egg,
-        R.drawable.egg1,
-        R.drawable.egg2,
-        R.drawable.egg4,
-        R.drawable.egg6
-    )
-
-    var currentFrame by remember { mutableIntStateOf(0) }
-    var eggHatched by remember { mutableStateOf(false) }
-
-    //Rozbijajace sie jajko frame by frame
-    LaunchedEffect(Unit) {
-        while (currentFrame < frames.size - 1) {
-            delay(500) // czas kiedy przechodzi do kolejnej
-            currentFrame++
-        }
-        eggHatched = true
-    }
-
-    if  (eggHatched) {
-        Image(
-            painter = painterResource(id = R.drawable.tamagotchi_idle),
-            contentDescription = "Tamagotchi Idle",
-            modifier = Modifier.size(100.dp)
-        )
-    } else {
-        Image(
-            painter = painterResource(id = frames[currentFrame]),
-            contentDescription = "Animated Egg",
-            modifier = Modifier.size(60.dp)
-        )
-    }
-    }
