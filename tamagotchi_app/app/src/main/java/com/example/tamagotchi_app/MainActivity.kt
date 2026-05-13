@@ -20,7 +20,6 @@ import com.example.tamagotchi_app.ui.theme.Tamagotchi_appTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import android.util.Log
-import kotlin.math.ceil
 
 class MainActivity : ComponentActivity() {
 
@@ -37,14 +36,15 @@ class MainActivity : ComponentActivity() {
     private val goalReachedToday = mutableStateOf(false)
     private var dailyGoalDate: String = LocalDate.now().toString()
     private var hungerTimer = 0
+    private var cleanlinessTimer = 0
     private var thirstTimer = 0
     private var happinessTimer = 0
     private var fatigueTimer = 0
+    private var saveTimer = 0
     private var closingTime: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val currentTime = System.currentTimeMillis()
 
         // Inicjalizacja shared preferences
         prefs = getSharedPreferences("tamagotchi_prefs", MODE_PRIVATE)
@@ -55,8 +55,6 @@ class MainActivity : ComponentActivity() {
         // Obliczanie czasu online wywoływanie
         val ticks = calculateOfflineTicks(closingTime)
         applyOfflineTicks(ticks)
-        // Sprawdzam czy działa dobrze obliczanie (można później wywalić)
-        Log.d("TimeDebug", "Offline ticks: $ticks")
 
         stats.value = character.getStats()
 
@@ -86,8 +84,10 @@ class MainActivity : ComponentActivity() {
                         //Liczenie ile sekund minęło
                         happinessTimer += 1
                         hungerTimer += 1
+                        cleanlinessTimer += 1
                         thirstTimer += 1
                         fatigueTimer += 1
+                        saveTimer += 1
                         //Co upłynięcie sekund niech spada
                         if (happinessTimer >= 3){
                             character.happinessTick()
@@ -96,6 +96,10 @@ class MainActivity : ComponentActivity() {
                         if (hungerTimer >= 5) {
                             character.hungerTick()
                             hungerTimer = 0
+                        }
+                        if (cleanlinessTimer >= 5) {
+                            character.cleanlinessTick()
+                            cleanlinessTimer = 0
                         }
                         if (thirstTimer >= 5) {
                             character.thirstTick()
@@ -119,8 +123,9 @@ class MainActivity : ComponentActivity() {
 
                         stats.value = character.getStats()
 
-                        // Zmienić to bo będzie wysypywać aplikacjie nie co sekundę tylko (30 - 60 sekund)
-                        saveData()
+                        if (saveTimer >= 45) {
+                            saveData()
+                        }
                     }
                 }
 
@@ -158,6 +163,10 @@ class MainActivity : ComponentActivity() {
                             character.sleep()
                             stats.value = character.getStats()
                         },
+                        onClean = {
+                            character.clean()
+                            stats.value = character.getStats()
+                        },
                         onDailyGoalChange = { newGoal ->
                             dailyStepsGoal.value = newGoal.coerceAtLeast(1)
                             goalReachedToday.value = steps.value >= dailyStepsGoal.value
@@ -183,6 +192,7 @@ class MainActivity : ComponentActivity() {
             putInt("fatigue", character.fatigue)
             putInt("age", character.age)
             putInt("weight", character.weight)
+            putInt("cleanliness", character.cleanliness)
 
             putFloat("steps", steps.value)
             putFloat("initialSteps", initialSteps)
@@ -205,9 +215,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // funkcja która odpowiada za wczytanie statystyk po ponownym odpaleniu aplikacji
-    // Zrobić coś w stylu żeby cały czas spadało a nie tylko jak aplikacja jest aktywna,
-    // jakieś obliczanie ile czasu minęło od ostatniego odpalenia czy coś podobne.
     private fun loadData() {
         character.hunger = prefs.getInt("hunger", 50)
         character.thirst = prefs.getInt("thirst", 50)
@@ -215,6 +222,7 @@ class MainActivity : ComponentActivity() {
         character.fatigue = prefs.getInt("fatigue", 0)
         character.age = prefs.getInt("age", 0)
         character.weight = prefs.getInt("weight", 5)
+        character.cleanliness = prefs.getInt("cleanliness", 50)
         steps.value = prefs.getFloat("steps", 0f)
         initialSteps = prefs.getFloat("initialSteps", 0f)
         dailyStepsGoal.value = prefs.getInt("dailyStepsGoal", 8000)
@@ -232,6 +240,7 @@ class MainActivity : ComponentActivity() {
 
     data class OfflineTicks(
         val hunger: Int,
+        val cleanliness: Int,
         val thirst: Int,
         val happiness: Int,
         val fatigue: Int
@@ -242,6 +251,7 @@ class MainActivity : ComponentActivity() {
         val elapsedSeconds = maxOf(0L, elapsedMillis / 1000L)
         return OfflineTicks(
             hunger = (elapsedSeconds / 5L).toInt(),
+            cleanliness = (elapsedSeconds / 5L).toInt(),
             thirst = (elapsedSeconds / 5L).toInt(),
             happiness = (elapsedSeconds / 3L).toInt(),
             fatigue = (elapsedSeconds / 15L).toInt()
@@ -250,6 +260,7 @@ class MainActivity : ComponentActivity() {
 
     private fun applyOfflineTicks(ticks: OfflineTicks) {
         character.hunger = (character.hunger - ticks.hunger).coerceIn(0, 100)
+        character.cleanliness = (character.cleanliness - ticks.cleanliness).coerceIn(0, 100)
         character.thirst = (character.thirst - ticks.thirst).coerceIn(0, 100)
         character.happiness = (character.happiness - ticks.happiness).coerceIn(0, 100)
         character.fatigue = (character.fatigue + ticks.fatigue).coerceIn(0, 100) // plus!
@@ -274,7 +285,8 @@ fun TamagotchiScreen(
     onPlay: () -> Unit,
     onSleep: () -> Unit,
     onDailyGoalChange: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClean: () -> Unit
 ) {
     var dailyGoalInput by remember(dailyStepsGoal) { mutableStateOf(dailyStepsGoal.toString()) }
 
@@ -290,7 +302,8 @@ fun TamagotchiScreen(
             onFeed = onFeed,
             onDrink = onDrink,
             onPlay = onPlay,
-            onSleep = onSleep
+            onSleep = onSleep,
+            onClean = onClean
         )
             Text(text = "Tamagotchi Status:")
             Text(text = "Głód: ${stats.hunger}")
@@ -299,6 +312,7 @@ fun TamagotchiScreen(
             Text(text = "Zmęczenie: ${stats.fatigue}")
             Text(text = "Wiek: ${stats.age}")
             Text(text = "Waga: ${stats.weight}")
+            Text(text = "Czystość: ${stats.cleanliness}")
 
             Spacer(modifier = Modifier.height(16.dp))
 

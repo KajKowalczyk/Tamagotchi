@@ -33,7 +33,9 @@ fun TamagotchiDevice(
     onFeed: () -> Unit,
     onDrink: () -> Unit,
     onPlay: () -> Unit,
-    onSleep: () -> Unit
+    onSleep: () -> Unit,
+    //TUTAJ DODAŁEM NA IKONKE CZY COŚ PODOBNE WIĘC TO ZRÓB
+    onClean: () -> Unit
 ) {
 
 
