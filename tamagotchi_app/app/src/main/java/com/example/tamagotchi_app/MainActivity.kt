@@ -16,10 +16,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
+import com.example.tamagotchi_app.character.Character
+import com.example.tamagotchi_app.character.CharacterStats
+import com.example.tamagotchi_app.notifications.AlarmScheduler
+import com.example.tamagotchi_app.notifications.AlarmType
 import com.example.tamagotchi_app.ui.theme.Tamagotchi_appTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDate
-import android.util.Log
 
 class MainActivity : ComponentActivity() {
 
@@ -29,6 +32,7 @@ class MainActivity : ComponentActivity() {
     private val stats = mutableStateOf(character.getStats())
 
     private lateinit var stepsManager: StepsManager
+    private lateinit var alarmScheduler: AlarmScheduler
     private val steps = mutableStateOf(0f)
     private var initialSteps = 0f
     private val isCounting = mutableStateOf(false)
@@ -59,6 +63,7 @@ class MainActivity : ComponentActivity() {
         stats.value = character.getStats()
 
         stepsManager = StepsManager(this)
+        alarmScheduler = AlarmScheduler()
         isCounting.value = true
         stepsManager.start()
 
@@ -70,7 +75,10 @@ class MainActivity : ComponentActivity() {
         //Zobaczyć czy da się jakoś to obejść bo w teorii to jest niepotrzebne
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             requestPermissions(
-                arrayOf(Manifest.permission.ACTIVITY_RECOGNITION),
+                arrayOf(
+                    Manifest.permission.ACTIVITY_RECOGNITION,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ),
                 100
             )
         }
@@ -125,6 +133,7 @@ class MainActivity : ComponentActivity() {
 
                         if (saveTimer >= 45) {
                             saveData()
+                            saveTimer = 0
                         }
                     }
                 }
@@ -171,6 +180,13 @@ class MainActivity : ComponentActivity() {
                             dailyStepsGoal.value = newGoal.coerceAtLeast(1)
                             goalReachedToday.value = steps.value >= dailyStepsGoal.value
                         },
+                        onTestNotification = {
+                            alarmScheduler.triggerAtMillis(
+                                this,
+                                System.currentTimeMillis() + 10_000L,
+                                AlarmType.HUNGER
+                            )
+                        },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -193,7 +209,6 @@ class MainActivity : ComponentActivity() {
             putInt("age", character.age)
             putInt("weight", character.weight)
             putInt("cleanliness", character.cleanliness)
-
             putFloat("steps", steps.value)
             putFloat("initialSteps", initialSteps)
             putInt("dailyStepsGoal", dailyStepsGoal.value)
@@ -272,9 +287,10 @@ class MainActivity : ComponentActivity() {
 @Composable
 //Tutaj po prostu grafika calego ekranu i zmieniasz, tutaj możesz wszystko zmieniać tylko
 //Przyciski się mogą wywalić na plecy jak je usuniesz i funkcje nie będą działać
+//Nie ma przycisku onClean
 fun TamagotchiScreen(
     stats: CharacterStats,
-    steps: Int,
+        steps: Int,
     dailyStepsGoal: Int,
     goalReachedToday: Boolean,
     isCounting: Boolean,
@@ -285,6 +301,7 @@ fun TamagotchiScreen(
     onPlay: () -> Unit,
     onSleep: () -> Unit,
     onDailyGoalChange: (Int) -> Unit,
+    onTestNotification: () -> Unit,
     modifier: Modifier = Modifier,
     onClean: () -> Unit
 ) {
@@ -305,26 +322,26 @@ fun TamagotchiScreen(
             onSleep = onSleep,
             onClean = onClean
         )
-            Text(text = "Tamagotchi Status:")
-            Text(text = "Głód: ${stats.hunger}")
-            Text(text = "Nawodnienie: ${stats.thirst}")
-            Text(text = "Szczęście: ${stats.happiness}")
-            Text(text = "Zmęczenie: ${stats.fatigue}")
-            Text(text = "Wiek: ${stats.age}")
-            Text(text = "Waga: ${stats.weight}")
-            Text(text = "Czystość: ${stats.cleanliness}")
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(text = "Kroki od startu: $steps")
-            Text(text = "Cel dzienny kroków: $dailyStepsGoal")
-            Text(
-                text = if (goalReachedToday) {
-                    "Cel osiągnięty - Tamagotchi szczęśliwe do końca dnia!"
-                } else {
-                    "Do celu brakuje: ${(dailyStepsGoal - steps).coerceAtLeast(0)}"
-                }
-            )
+//            Text(text = "Tamagotchi Status:")
+//            Text(text = "Głód: ${stats.hunger}")
+//            Text(text = "Nawodnienie: ${stats.thirst}")
+//            Text(text = "Szczęście: ${stats.happiness}")
+//            Text(text = "Zmęczenie: ${stats.fatigue}")
+//            Text(text = "Wiek: ${stats.age}")
+//            Text(text = "Waga: ${stats.weight}")
+//            Text(text = "Czystość: ${stats.cleanliness}")
+//
+//            Spacer(modifier = Modifier.height(16.dp))
+//
+//            Text(text = "Kroki od startu: $steps")
+//            Text(text = "Cel dzienny kroków: $dailyStepsGoal")
+//            Text(
+//                text = if (goalReachedToday) {
+//                    "Cel osiągnięty - Tamagotchi szczęśliwe do końca dnia!"
+//                } else {
+//                    "Do celu brakuje: ${(dailyStepsGoal - steps).coerceAtLeast(0)}"
+//                }
+//            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -356,6 +373,12 @@ fun TamagotchiScreen(
                 Button(onClick = onStop, enabled = isCounting) {
                     Text("Stop")
                 }
+            }
+            //Przycisk odpowiedzialny za powiadomienia
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(onClick = onTestNotification) {
+                Text("Test powiadomienia")
             }
 
             Spacer(modifier = Modifier.height(16.dp))

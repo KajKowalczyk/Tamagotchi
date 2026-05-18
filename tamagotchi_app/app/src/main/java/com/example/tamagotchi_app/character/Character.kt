@@ -1,4 +1,4 @@
-package com.example.tamagotchi_app
+package com.example.tamagotchi_app.character
 
 open class Character {
     var hunger: Int = 50
@@ -75,13 +75,3 @@ open class Character {
     }
 
 }
-// Klasa przechowująca dane statystyk
-data class CharacterStats(
-    val hunger: Int,
-    val thirst: Int,
-    val happiness: Int,
-    val fatigue: Int,
-    val age: Int,
-    val weight: Int,
-    val cleanliness: Int
-)
