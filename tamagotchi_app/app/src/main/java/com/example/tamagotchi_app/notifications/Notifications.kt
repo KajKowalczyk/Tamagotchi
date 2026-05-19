@@ -53,6 +53,10 @@ class Notifications(private val context: Context) {
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)
     }
+    fun cancelNotification(notificationId: Int) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.cancel(notificationId)
+    }
 
     companion object {
         private const val CHANNEL_ID = "tamagotchi_default"

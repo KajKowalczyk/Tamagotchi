@@ -18,8 +18,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchi_app.character.Character
 import com.example.tamagotchi_app.character.CharacterStats
+import com.example.tamagotchi_app.notifications.AlarmDirection
 import com.example.tamagotchi_app.notifications.AlarmScheduler
 import com.example.tamagotchi_app.notifications.AlarmType
+import com.example.tamagotchi_app.notifications.Notifications
 import com.example.tamagotchi_app.ui.theme.Tamagotchi_appTheme
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -30,9 +32,10 @@ class MainActivity : ComponentActivity() {
 
     private val character = Character()
     private val stats = mutableStateOf(character.getStats())
-
+    private lateinit var notifications: Notifications
     private lateinit var stepsManager: StepsManager
     private lateinit var alarmScheduler: AlarmScheduler
+
     private val steps = mutableStateOf(0f)
     private var initialSteps = 0f
     private val isCounting = mutableStateOf(false)
@@ -63,7 +66,10 @@ class MainActivity : ComponentActivity() {
         stats.value = character.getStats()
 
         stepsManager = StepsManager(this)
+        notifications = Notifications(this)
         alarmScheduler = AlarmScheduler()
+        clearAllReminders()
+
         isCounting.value = true
         stepsManager.start()
 
@@ -137,7 +143,6 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
-
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     TamagotchiScreen(
                         stats = stats.value,
@@ -158,34 +163,32 @@ class MainActivity : ComponentActivity() {
                         },
                         onFeed = {
                             character.feed()
+                            clearReminder(AlarmType.HUNGER)
                             stats.value = character.getStats()
                         },
                         onDrink = {
                             character.drink()
+                            clearReminder(AlarmType.THIRST)
                             stats.value = character.getStats()
                         },
                         onPlay = {
                             character.play()
+                            clearReminder(AlarmType.HAPPINESS)
                             stats.value = character.getStats()
                         },
                         onSleep = {
                             character.sleep()
+                            clearReminder(AlarmType.FATIGUE)
                             stats.value = character.getStats()
                         },
                         onClean = {
                             character.clean()
+                            clearReminder(AlarmType.CLEANLINESS)
                             stats.value = character.getStats()
                         },
                         onDailyGoalChange = { newGoal ->
                             dailyStepsGoal.value = newGoal.coerceAtLeast(1)
                             goalReachedToday.value = steps.value >= dailyStepsGoal.value
-                        },
-                        onTestNotification = {
-                            alarmScheduler.triggerAtMillis(
-                                this,
-                                System.currentTimeMillis() + 10_000L,
-                                AlarmType.HUNGER
-                            )
                         },
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -193,11 +196,15 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
+    override fun onStop() {
+        super.onStop()
+        saveData()
+        saveClosingTime()
+        scheduleOfflineAlarms()
+    }
     override fun onDestroy() {
         super.onDestroy()
         stepsManager.stop()
-        saveData()
     }
     // Funkcja, która zapisuje statystyki
     private fun saveData() {
@@ -214,6 +221,12 @@ class MainActivity : ComponentActivity() {
             putInt("dailyStepsGoal", dailyStepsGoal.value)
             putBoolean("goalReachedToday", goalReachedToday.value)
             putString("dailyGoalDate", dailyGoalDate)
+
+            apply()
+        }
+    }
+    private fun saveClosingTime(){
+        prefs.edit().apply {
             putLong("closingTime", System.currentTimeMillis())
 
             apply()
@@ -229,7 +242,6 @@ class MainActivity : ComponentActivity() {
             steps.value = 0f
         }
     }
-
     private fun loadData() {
         character.hunger = prefs.getInt("hunger", 50)
         character.thirst = prefs.getInt("thirst", 50)
@@ -272,6 +284,15 @@ class MainActivity : ComponentActivity() {
             fatigue = (elapsedSeconds / 15L).toInt()
         )
     }
+    private fun clearReminder(alarmType: AlarmType) {
+        alarmScheduler.cancelAlarm(this, alarmType)
+        notifications.cancelNotification(alarmType.notificationId)
+    }
+    private fun clearAllReminders() {
+        AlarmType.entries.forEach { alarmType ->
+            clearReminder(alarmType)
+        }
+    }
 
     private fun applyOfflineTicks(ticks: OfflineTicks) {
         character.hunger = (character.hunger - ticks.hunger).coerceIn(0, 100)
@@ -280,7 +301,37 @@ class MainActivity : ComponentActivity() {
         character.happiness = (character.happiness - ticks.happiness).coerceIn(0, 100)
         character.fatigue = (character.fatigue + ticks.fatigue).coerceIn(0, 100) // plus!
     }
+    private fun scheduleOfflineAlarms() {
+        val stats = character.getStats()
+        val now = System.currentTimeMillis()
 
+        AlarmType.entries.forEach { alarmType ->
+            val currentValue = when (alarmType) {
+                AlarmType.HUNGER -> stats.hunger
+                AlarmType.THIRST -> stats.thirst
+                AlarmType.CLEANLINESS -> stats.cleanliness
+                AlarmType.HAPPINESS -> stats.happiness
+                AlarmType.FATIGUE -> stats.fatigue
+            }
+
+            val ticksUntilThreshold = when (alarmType.direction) {
+                AlarmDirection.DECREASES -> currentValue - alarmType.threshold
+                AlarmDirection.INCREASES -> alarmType.threshold - currentValue
+            }
+
+            val delayMillis = if (ticksUntilThreshold <= 0) {
+                10_000L
+            } else {
+                ticksUntilThreshold * alarmType.tickSeconds * 1000L
+            }
+
+            alarmScheduler.triggerAtMillis(
+                this,
+                now + delayMillis,
+                alarmType
+            )
+        }
+    }
 }
 
 
@@ -301,7 +352,6 @@ fun TamagotchiScreen(
     onPlay: () -> Unit,
     onSleep: () -> Unit,
     onDailyGoalChange: (Int) -> Unit,
-    onTestNotification: () -> Unit,
     modifier: Modifier = Modifier,
     onClean: () -> Unit
 ) {
@@ -322,26 +372,26 @@ fun TamagotchiScreen(
             onSleep = onSleep,
             onClean = onClean
         )
-//            Text(text = "Tamagotchi Status:")
-//            Text(text = "Głód: ${stats.hunger}")
-//            Text(text = "Nawodnienie: ${stats.thirst}")
-//            Text(text = "Szczęście: ${stats.happiness}")
-//            Text(text = "Zmęczenie: ${stats.fatigue}")
-//            Text(text = "Wiek: ${stats.age}")
-//            Text(text = "Waga: ${stats.weight}")
-//            Text(text = "Czystość: ${stats.cleanliness}")
-//
-//            Spacer(modifier = Modifier.height(16.dp))
-//
-//            Text(text = "Kroki od startu: $steps")
-//            Text(text = "Cel dzienny kroków: $dailyStepsGoal")
-//            Text(
-//                text = if (goalReachedToday) {
-//                    "Cel osiągnięty - Tamagotchi szczęśliwe do końca dnia!"
-//                } else {
-//                    "Do celu brakuje: ${(dailyStepsGoal - steps).coerceAtLeast(0)}"
-//                }
-//            )
+            Text(text = "Tamagotchi Status:")
+            Text(text = "Głód: ${stats.hunger}")
+            Text(text = "Nawodnienie: ${stats.thirst}")
+            Text(text = "Szczęście: ${stats.happiness}")
+            Text(text = "Zmęczenie: ${stats.fatigue}")
+            Text(text = "Wiek: ${stats.age}")
+            Text(text = "Waga: ${stats.weight}")
+            Text(text = "Czystość: ${stats.cleanliness}")
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(text = "Kroki od startu: $steps")
+            Text(text = "Cel dzienny kroków: $dailyStepsGoal")
+            Text(
+                text = if (goalReachedToday) {
+                    "Cel osiągnięty - Tamagotchi szczęśliwe do końca dnia!"
+                } else {
+                    "Do celu brakuje: ${(dailyStepsGoal - steps).coerceAtLeast(0)}"
+                }
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -374,13 +424,5 @@ fun TamagotchiScreen(
                     Text("Stop")
                 }
             }
-            //Przycisk odpowiedzialny za powiadomienia
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(onClick = onTestNotification) {
-                Text("Test powiadomienia")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
