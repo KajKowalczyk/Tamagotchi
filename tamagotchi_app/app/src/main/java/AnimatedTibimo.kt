@@ -15,10 +15,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
 //Eksperymentalne podejscie do trzymania stanow tibimo - klasa enum
-enum class TibimoMood { IDLE , HAPPY, SAD, SLEEP }
-
-enum class TibimoLifeStage { BABY, TODDLER, ADULT }
-
 
 //Animacje Tibimo podzielone na jego stage zycia - baby, toddler, adult
 //Funkcja wysyła zestaw animacji zgodnie z otrzymanymi informacjami o jego stanie emocji i na jakim etapie zycia jest
@@ -39,8 +35,8 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
                 TibimoMood.SLEEP -> TODO()
             }
             TibimoLifeStage.ADULT -> when (state) {
-                TibimoMood.IDLE  -> TODO()
-                TibimoMood.HAPPY -> TODO()
+                TibimoMood.IDLE  -> listOf(R.drawable.tibimo3_idle1, R.drawable.tibimo3_idle2,R.drawable.tibimo3_idle3, R.drawable.tibimo3_idle4, R.drawable.tibimo3_idle5, R.drawable.tibimo3_idle6, R.drawable.tibimo3_idle7, R.drawable.tibimo3_idle8, R.drawable.tibimo3_idle9)
+                TibimoMood.HAPPY -> listOf(R.drawable.tibimo3_happy1, R.drawable.tibimo3_happy2, R.drawable.tibimo3_happy3, R.drawable.tibimo3_happy4, R.drawable.tibimo3_happy5, R.drawable.tibimo3_happy6, R.drawable.tibimo3_happy7, R.drawable.tibimo3_happy8, R.drawable.tibimo3_happy9)
                 TibimoMood.SAD   -> TODO()
                 TibimoMood.SLEEP -> TODO()
             }
@@ -61,42 +57,4 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
         contentDescription = "Tibimo $state $lifeStage",
         modifier = Modifier.size(100.dp)
     )
-}
-
-
-@Composable
-fun AnimatedEgg() {
-    val frames = listOf(
-        R.drawable.egg,
-        R.drawable.egg1,
-        R.drawable.egg2,
-        R.drawable.egg4,
-        R.drawable.egg6
-    )
-
-    var currentFrame by remember { mutableIntStateOf(0) }
-    var eggHatched by remember { mutableStateOf(false) }
-
-    //Rozbijajace sie jajko frame by frame
-    LaunchedEffect(Unit) {
-        while (currentFrame < frames.size - 1) {
-            delay(500) // czas kiedy przechodzi do kolejnej
-            currentFrame++
-        }
-        eggHatched = true
-    }
-
-    if  (eggHatched) {
-        Image(
-            painter = painterResource(id = R.drawable.tamagotchi_idle),
-            contentDescription = "Tamagotchi Idle",
-            modifier = Modifier.size(100.dp)
-        )
-    } else {
-        Image(
-            painter = painterResource(id = frames[currentFrame]),
-            contentDescription = "Animated Egg",
-            modifier = Modifier.size(60.dp)
-        )
-    }
 }
