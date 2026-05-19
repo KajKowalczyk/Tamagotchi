@@ -366,11 +366,15 @@ fun TamagotchiScreen(
     ) {
         //TamagotchiDevice bierze faktyczne funkcje z Character i se wpisuje
         TamagotchiDevice(
+            petState = TODO(),
+            activeBubble = TODO(),
+            lifeStage = TODO(),
             onFeed = onFeed,
             onDrink = onDrink,
             onPlay = onPlay,
             onSleep = onSleep,
-            onClean = onClean
+            onClean = onClean,
+
         )
             Text(text = "Tamagotchi Status:")
             Text(text = "Głód: ${stats.hunger}")
