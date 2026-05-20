@@ -60,7 +60,10 @@ fun TamagotchiDevice(
         )
 
 
-            AnimatedEgg()
+            AnimatedEgg(
+                petState  = petState,
+                lifeStage = lifeStage
+            )
 
 
 
@@ -155,7 +158,10 @@ fun TamagotchiButton(buttonIcon: Int, desc: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun AnimatedEgg() {
+fun AnimatedEgg(
+    petState:  TibimoMood,
+    lifeStage: TibimoLifeStage
+) {
     val frames = listOf(
         R.drawable.egg,
         R.drawable.egg1,
@@ -177,11 +183,7 @@ fun AnimatedEgg() {
     }
 
     if  (eggHatched) {
-        Image(
-            painter = painterResource(id = R.drawable.tamagotchi_idle),
-            contentDescription = "Tamagotchi Idle",
-            modifier = Modifier.size(100.dp)
-        )
+        AnimatedTibimo(state = petState, lifeStage =  lifeStage)
     } else {
         Image(
             painter = painterResource(id = frames[currentFrame]),

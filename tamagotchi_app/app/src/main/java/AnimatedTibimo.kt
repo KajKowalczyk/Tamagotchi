@@ -25,20 +25,20 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
             TibimoLifeStage.BABY -> when (state) {
                 TibimoMood.IDLE  -> listOf(R.drawable.tibimo_idle1,  R.drawable.tibimo_idle2, R.drawable.tibimo_idle3, R.drawable.tibimo_idle4, R.drawable.tibimo_idle5, R.drawable.tibimo_idle6,)
                 TibimoMood.HAPPY -> listOf(R.drawable.tibimo_happy1, R.drawable.tibimo_happy2, R.drawable.tibimo_happy3, R.drawable.tibimo_happy4, R.drawable.tibimo_happy5, R.drawable.tibimo_happy6 )
-                TibimoMood.SAD   -> listOf(R.drawable.tibimo_sad1, R.drawable.tibimo_sad2, R.drawable.tibimo_sad3, R.drawable.tibimo_sad4, R.drawable.tibimo_sad5, R.drawable.tibimo_sad6, R.drawable.tibimo_sad7, R.drawable.tibimo_sad8, R.drawable.tibimo_sad9   )
+                TibimoMood.SAD   -> listOf(R.drawable.tibimo_sad1, R.drawable.tibimo_sad2, R.drawable.tibimo_sad3, R.drawable.tibimo_sad4, R.drawable.tibimo_sad5, R.drawable.tibimo_sad6, R.drawable.tibimo_sad7, R.drawable.tibimo_sad8, R.drawable.tibimo_sad9)
                 TibimoMood.SLEEP -> listOf(R.drawable.tibimo_asleep1, R.drawable.tibimo_asleep2, R.drawable.tibimo_asleep3, R.drawable.tibimo_asleep4, R.drawable.tibimo_asleep5)
             }
             TibimoLifeStage.TODDLER -> when (state) {
                 TibimoMood.IDLE  -> listOf(R.drawable.tibimo2_idle1,  R.drawable.tibimo2_idle2, R.drawable.tibimo2_idle3, R.drawable.tibimo2_idle4, R.drawable.tibimo2_idle5, R.drawable.tibimo2_idle6, R.drawable.tibimo2_idle7)
                 TibimoMood.HAPPY -> listOf(R.drawable.tibimo2_happy2, R.drawable.tibimo2_happy3, R.drawable.tibimo2_happy4, R.drawable.tibimo2_happy5, R.drawable.tibimo2_happy6, R.drawable.tibimo2_happy7)
-                TibimoMood.SAD   -> listOf(R.drawable.tibimo2_sad1,   R.drawable.tibimo2_sad2, R.drawable.tibimo2_sad3, R.drawable.tibimo2_sad4, R.drawable.tibimo2_sad5, R.drawable.tibimo2_sad6)
-                TibimoMood.SLEEP -> TODO()
+                TibimoMood.SAD   -> listOf(R.drawable.tibimo2_sad1,   R.drawable.tibimo2_sad2, R.drawable.tibimo2_sad3, R.drawable.tibimo2_sad4, R.drawable.tibimo2_sad5)
+                TibimoMood.SLEEP -> listOf(R.drawable.tibimo2_asleep1, R.drawable.tibimo2_asleep2, R.drawable.tibimo2_asleep3, R.drawable.tibimo_asleep4, R.drawable.tibimo_asleep5)
             }
             TibimoLifeStage.ADULT -> when (state) {
                 TibimoMood.IDLE  -> listOf(R.drawable.tibimo3_idle1, R.drawable.tibimo3_idle2,R.drawable.tibimo3_idle3, R.drawable.tibimo3_idle4, R.drawable.tibimo3_idle5, R.drawable.tibimo3_idle6, R.drawable.tibimo3_idle7, R.drawable.tibimo3_idle8, R.drawable.tibimo3_idle9)
                 TibimoMood.HAPPY -> listOf(R.drawable.tibimo3_happy1, R.drawable.tibimo3_happy2, R.drawable.tibimo3_happy3, R.drawable.tibimo3_happy4, R.drawable.tibimo3_happy5, R.drawable.tibimo3_happy6, R.drawable.tibimo3_happy7, R.drawable.tibimo3_happy8, R.drawable.tibimo3_happy9)
-                TibimoMood.SAD   -> TODO()
-                TibimoMood.SLEEP -> TODO()
+                TibimoMood.SAD   -> listOf(R.drawable.tibimo3_sad1, R.drawable.tibimo3_sad2, R.drawable.tibimo3_sad3, R.drawable.tibimo3_sad4, R.drawable.tibimo3_sad5)
+                TibimoMood.SLEEP -> listOf(R.drawable.tibimo3_asleep1, R.drawable.tibimo3_asleep2, R.drawable.tibimo3_asleep3, R.drawable.tibimo3_asleep4, R.drawable.tibimo3_asleep5, R.drawable.tibimo3_asleep6)
             }
         }
 

@@ -31,6 +31,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var prefs: SharedPreferences
 
     private val character = Character()
+    private val characterTibimo = CharacterTibimo()
+    private val eggHatched = mutableStateOf(false)
     private val stats = mutableStateOf(character.getStats())
     private lateinit var notifications: Notifications
     private lateinit var stepsManager: StepsManager
@@ -150,6 +152,7 @@ class MainActivity : ComponentActivity() {
                         dailyStepsGoal = dailyStepsGoal.value,
                         goalReachedToday = goalReachedToday.value,
                         isCounting = isCounting.value,
+                        characterTibimo = characterTibimo,
                         onStart = {
                             isCounting.value = true
                             if (stepsManager.totalSteps > 0f) {
@@ -221,6 +224,7 @@ class MainActivity : ComponentActivity() {
             putInt("dailyStepsGoal", dailyStepsGoal.value)
             putBoolean("goalReachedToday", goalReachedToday.value)
             putString("dailyGoalDate", dailyGoalDate)
+            putBoolean("eggHatched", eggHatched.value)
 
             apply()
         }
@@ -352,12 +356,36 @@ fun TamagotchiScreen(
     onPlay: () -> Unit,
     onSleep: () -> Unit,
     onDailyGoalChange: (Int) -> Unit,
+    characterTibimo: CharacterTibimo,
     modifier: Modifier = Modifier,
     onClean: () -> Unit
 ) {
     var dailyGoalInput by remember(dailyStepsGoal) { mutableStateOf(dailyStepsGoal.toString()) }
 
+    val lifeStage = characterTibimo.CheckCurrentLifeStage(stats.age)
 
+    var isHappy by remember { mutableStateOf(false) }
+    LaunchedEffect(isHappy) {
+        if (isHappy) {
+            delay(2000)
+            isHappy = false
+        }
+    }
+
+    val tibimoMood = characterTibimo.CheckCurrentTibimoState(
+        isHappy   = isHappy,
+        fatigue   = stats.fatigue,
+        hunger    = stats.hunger,
+        thirst    = stats.thirst,
+        happiness = stats.happiness
+    )
+
+    val activeBubble = characterTibimo.resolveBubble(
+        isHappy   = isHappy,
+        hunger    = stats.hunger,
+        thirst    = stats.thirst,
+        happiness = stats.happiness
+    )
 
 
     Column(
@@ -366,12 +394,12 @@ fun TamagotchiScreen(
     ) {
         //TamagotchiDevice bierze faktyczne funkcje z Character i se wpisuje
         TamagotchiDevice(
-            petState = TODO(),
-            activeBubble = TODO(),
-            lifeStage = TODO(),
-            onFeed = onFeed,
-            onDrink = onDrink,
-            onPlay = onPlay,
+            petState = tibimoMood,
+            activeBubble = activeBubble,
+            lifeStage = lifeStage,
+            onFeed = { isHappy = true; onFeed() },
+            onDrink = { isHappy = true; onDrink() },
+            onPlay = { isHappy = true; onPlay() },
             onSleep = onSleep,
             onClean = onClean,
 
