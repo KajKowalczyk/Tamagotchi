@@ -32,11 +32,12 @@ fun TamagotchiDevice(
     petState:     TibimoMood,
     activeBubble: BubbleType?,
     lifeStage:    TibimoLifeStage,
+    isHatched:    Boolean,
+    onHatched:    () -> Unit,
     onFeed: () -> Unit,
     onDrink: () -> Unit,
     onPlay: () -> Unit,
     onSleep: () -> Unit,
-    //TUTAJ DODAŁEM NA IKONKE CZY COŚ PODOBNE WIĘC TO ZRÓB
     onClean: () -> Unit
 ) {
 
@@ -62,7 +63,9 @@ fun TamagotchiDevice(
 
             AnimatedEgg(
                 petState  = petState,
-                lifeStage = lifeStage
+                lifeStage = lifeStage,
+                isHatched = isHatched,
+                onHatched = onHatched
             )
 
 
@@ -160,7 +163,9 @@ fun TamagotchiButton(buttonIcon: Int, desc: String, onClick: () -> Unit) {
 @Composable
 fun AnimatedEgg(
     petState:  TibimoMood,
-    lifeStage: TibimoLifeStage
+    lifeStage: TibimoLifeStage,
+    isHatched: Boolean,
+    onHatched: () -> Unit
 ) {
     val frames = listOf(
         R.drawable.egg,
@@ -171,18 +176,20 @@ fun AnimatedEgg(
     )
 
     var currentFrame by remember { mutableIntStateOf(0) }
-    var eggHatched by remember { mutableStateOf(false) }
 
     //Rozbijajace sie jajko frame by frame
-    LaunchedEffect(Unit) {
-        while (currentFrame < frames.size - 1) {
-            delay(500) // czas kiedy przechodzi do kolejnej
-            currentFrame++
+    LaunchedEffect(isHatched) {
+        if (!isHatched) {
+            currentFrame = 0
+            while (currentFrame < frames.size - 1) {
+                delay(500) // czas kiedy przechodzi do kolejnej
+                currentFrame++
+            }
+            onHatched()
         }
-        eggHatched = true
     }
 
-    if  (eggHatched) {
+    if  (isHatched) {
         AnimatedTibimo(state = petState, lifeStage =  lifeStage)
     } else {
         Image(

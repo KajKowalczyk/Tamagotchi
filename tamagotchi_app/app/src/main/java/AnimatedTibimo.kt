@@ -42,10 +42,9 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
             }
         }
 
-    var currentFrame by remember { mutableIntStateOf(0) }
+    var currentFrame by remember(state, lifeStage) { mutableIntStateOf(0) }
 
-    LaunchedEffect(state) {
-        currentFrame = 0
+    LaunchedEffect(state, lifeStage) {
         while (true) {
             delay(175)
             currentFrame = (currentFrame + 1) % frames.size

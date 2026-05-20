@@ -153,6 +153,11 @@ class MainActivity : ComponentActivity() {
                         goalReachedToday = goalReachedToday.value,
                         isCounting = isCounting.value,
                         characterTibimo = characterTibimo,
+                        isHatched = eggHatched.value,
+                        onHatched = { 
+                            eggHatched.value = true
+                            saveData() 
+                        },
                         onStart = {
                             isCounting.value = true
                             if (stepsManager.totalSteps > 0f) {
@@ -260,6 +265,7 @@ class MainActivity : ComponentActivity() {
         goalReachedToday.value = prefs.getBoolean("goalReachedToday", false)
         dailyGoalDate = prefs.getString("dailyGoalDate", LocalDate.now().toString()) ?: LocalDate.now().toString()
         closingTime = prefs.getLong("closingTime", System.currentTimeMillis())
+        eggHatched.value = prefs.getBoolean("eggHatched", false)
 
         if (dailyGoalDate != LocalDate.now().toString()) {
             dailyGoalDate = LocalDate.now().toString()
@@ -345,10 +351,12 @@ class MainActivity : ComponentActivity() {
 //Nie ma przycisku onClean
 fun TamagotchiScreen(
     stats: CharacterStats,
-        steps: Int,
+    steps: Int,
     dailyStepsGoal: Int,
     goalReachedToday: Boolean,
     isCounting: Boolean,
+    isHatched: Boolean,
+    onHatched: () -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onFeed: () -> Unit,
@@ -397,6 +405,8 @@ fun TamagotchiScreen(
             petState = tibimoMood,
             activeBubble = activeBubble,
             lifeStage = lifeStage,
+            isHatched = isHatched,
+            onHatched = onHatched,
             onFeed = { isHappy = true; onFeed() },
             onDrink = { isHappy = true; onDrink() },
             onPlay = { isHappy = true; onPlay() },
