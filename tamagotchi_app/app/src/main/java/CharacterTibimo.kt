@@ -12,8 +12,8 @@ enum class BubbleType { FOOD, WATER, WALK }
 //Klasa służy do "translatowania" numerkow z klasy Charakter na jego aktualny stan, ile ma teraz lat co potrzebuje itp.
 
 class CharacterTibimo {
-    val sadness_Meter = 30
-    val sleep_Meter = 70
+    val sadness_Meter = 10
+    val sleep_Meter = 90
     val baby_Age = 10
     val child_Age = 30
 

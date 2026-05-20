@@ -52,7 +52,7 @@ open class Character {
 
     //funkcja odpowiedzialna za spanie
     fun sleep() {
-        fatigue = (fatigue - 30).coerceIn(0, 100)
+        fatigue = (fatigue - 40).coerceIn(0, 100)
     }
     //Funkcja jeszcze nie ma zastosowania, dodać trzeba aby w końcu dodawało wiek, który będzie wpływał
     //Na szybkość spadania statystyk oraz żeby podpiąć wygląd dziecka/doroslego/starego

@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                             character.thirstTick()
                             thirstTimer = 0
                         }
-                        if (fatigueTimer >= 15){
+                        if (fatigueTimer >= 60){
                             character.fatigueTick()
                             fatigueTimer = 0
                         }
@@ -291,7 +291,7 @@ class MainActivity : ComponentActivity() {
             cleanliness = (elapsedSeconds / 5L).toInt(),
             thirst = (elapsedSeconds / 5L).toInt(),
             happiness = (elapsedSeconds / 3L).toInt(),
-            fatigue = (elapsedSeconds / 15L).toInt()
+            fatigue = (elapsedSeconds / 60L).toInt()
         )
     }
     private fun clearReminder(alarmType: AlarmType) {

@@ -46,8 +46,20 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
 
     LaunchedEffect(state, lifeStage) {
         while (true) {
-            delay(175)
-            currentFrame = (currentFrame + 1) % frames.size
+            if (state == TibimoMood.IDLE) {
+                // Animacja nie odpala sie co chwile, tylko "okazjonalnie"
+                for (i in 0 until frames.size) {
+                    currentFrame = i
+                    delay(200)
+                }
+                // Zostaje na frame 1, nastepnie odpala cala animacje w przeciagu 3 do 6 sekund
+                currentFrame = 0
+                delay((3000..6000).random().toLong())
+            } else {
+                // (narazie) dla innych robi ciagle
+                delay(175)
+                currentFrame = (currentFrame + 1) % frames.size
+            }
         }
     }
 
