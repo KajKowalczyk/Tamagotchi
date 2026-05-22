@@ -60,13 +60,27 @@ fun TamagotchiDevice(
             modifier = Modifier.fillMaxSize()
         )
 
-
+        // Box na zwierzoka i jego thoughtBubble
+        Box(
+            modifier = Modifier.size(200.dp),
+            contentAlignment = Alignment.Center
+        ) {
             AnimatedEgg(
-                petState  = petState,
+                petState = petState,
                 lifeStage = lifeStage,
                 isHatched = isHatched,
                 onHatched = onHatched
             )
+
+            // thoughtBubble znajduje się nad głową zwierzaczka
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-5).dp, y = 15.dp) // Adjusted offset to bring the larger bubble closer to the pet
+            ) {
+                ThoughtBubble(activeBubble)
+            }
+        }
 
 
 
@@ -137,7 +151,7 @@ fun ThoughtBubble(bubble: BubbleType?) {
         Image(
             painter            = painterResource(id = icon),
             contentDescription = "Speech bubble ${bubble?.name}",
-            modifier           = Modifier.size(40.dp)
+            modifier           = Modifier.size(60.dp) // Increased from 40.dp
         )
 
 
@@ -195,7 +209,7 @@ fun AnimatedEgg(
         Image(
             painter = painterResource(id = frames[currentFrame]),
             contentDescription = "Animated Egg",
-            modifier = Modifier.size(60.dp)
+            modifier = Modifier.size(80.dp)
         )
     }
 }

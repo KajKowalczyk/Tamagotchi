@@ -1,5 +1,6 @@
 package com.example.tamagotchi_app
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -43,10 +44,24 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
         }
 
     var currentFrame by remember(state, lifeStage) { mutableIntStateOf(0) }
+    var offsetX by remember { mutableStateOf(0.dp) }
 
     LaunchedEffect(state, lifeStage) {
         while (true) {
             if (state == TibimoMood.IDLE) {
+                // Okazjonalnie sie porusza w jedną albo drugą strone (50% szansy)
+                if ((1..100).random() <= 50) {
+                    val targetOffset = ((-20)..20).random().dp
+                    // Poruszaj sie do danego miejsca w jakims tam opoznieniem
+                    val steps = 10
+                    val currentVal = offsetX.value
+                    val diff = (targetOffset.value - currentVal) / steps
+                    for (i in 1..steps) {
+                        offsetX = (currentVal + diff * i).dp
+                        delay(50)
+                    }
+                }
+
                 // Animacja nie odpala sie co chwile, tylko "okazjonalnie"
                 for (i in 0 until frames.size) {
                     currentFrame = i
@@ -56,6 +71,7 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
                 currentFrame = 0
                 delay((3000..6000).random().toLong())
             } else {
+                offsetX = 0.dp // Zresetuj pozycje dla innych stanów humorku
                 // (narazie) dla innych robi ciagle
                 delay(175)
                 currentFrame = (currentFrame + 1) % frames.size
@@ -66,6 +82,8 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
     Image(
         painter = painterResource(id = frames[currentFrame]),
         contentDescription = "Tibimo $state $lifeStage",
-        modifier = Modifier.size(100.dp)
+        modifier = Modifier
+            .size(120.dp)
+            .offset(x = offsetX)
     )
 }
