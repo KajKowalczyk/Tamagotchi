@@ -1,4 +1,4 @@
-package com.example.tamagotchi_app
+package com.example.tamagotchi_app.steps
 
 import android.content.Context
 import android.hardware.Sensor
