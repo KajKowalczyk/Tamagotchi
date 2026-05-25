@@ -10,7 +10,7 @@ class CharacterPreferences(
     fun saveData(
         character: Character,
         steps: Float,
-        initialSteps: Float,
+        lastSensorTotal: Float,
         dailyStepsGoal: Int,
         goalReachedToday: Boolean,
         dailyGoalDate: String,
@@ -26,7 +26,7 @@ class CharacterPreferences(
             putInt("cleanliness", character.cleanliness)
 
             putFloat("steps", steps)
-            putFloat("initialSteps", initialSteps)
+            putFloat("lastSensorTotal", lastSensorTotal)
             putInt("dailyStepsGoal", dailyStepsGoal)
             putBoolean("goalReachedToday", goalReachedToday)
             putString("dailyGoalDate", dailyGoalDate)
@@ -54,7 +54,7 @@ class CharacterPreferences(
             weight = character.weight,
             cleanliness = character.cleanliness,
             steps = prefs.getFloat("steps", 0f),
-            initialSteps = prefs.getFloat("initialSteps", 0f),
+            lastSensorTotal = prefs.getFloat("lastSensorTotal", -1f),
             dailyStepsGoal = prefs.getInt("dailyStepsGoal", 8000),
             goalReachedToday = prefs.getBoolean("goalReachedToday", false),
             dailyGoalDate = prefs.getString("dailyGoalDate", LocalDate.now().toString())

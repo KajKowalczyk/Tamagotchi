@@ -42,14 +42,14 @@ open class Character {
         cleanliness = (cleanliness + 10).coerceIn(0, 100)
         happiness = (happiness + 2).coerceIn(0, 100)
     }
-
-    //funkcja odpowiedzialna za zabawę
-    //chb do wywalenia bo krokomierz juz nabija
-    fun play() {
-        happiness = (happiness + 10).coerceIn(0, 100)
-        fatigue = (fatigue + 15).coerceIn(0, 100)
+    // wbijanie statystyk chodzeniem
+    fun rewardForWalking(rewardCount: Int) {
+        happiness = (happiness + rewardCount * 5).coerceIn(0, 100)
+        fatigue = (fatigue + rewardCount * 2).coerceIn(0, 100)
     }
-
+    fun rewardForDailyGoal() {
+        happiness = (happiness + 20).coerceIn(0, 100)
+    }
     //funkcja odpowiedzialna za spanie
     fun sleep() {
         fatigue = (fatigue - 40).coerceIn(0, 100)

@@ -12,7 +12,7 @@ data class CharacterSaveState(
     val cleanliness: Int = 50,
 
     val steps: Float = 0f,
-    val initialSteps: Float = 0f,
+    val lastSensorTotal: Float = -1f,
     val dailyStepsGoal: Int = 8000,
     val goalReachedToday: Boolean = false,
     val dailyGoalDate: String = LocalDate.now().toString(),

@@ -36,7 +36,6 @@ fun TamagotchiDevice(
     onHatched:    () -> Unit,
     onFeed: () -> Unit,
     onDrink: () -> Unit,
-    onPlay: () -> Unit,
     onSleep: () -> Unit,
     onClean: () -> Unit
 ) {
@@ -121,9 +120,6 @@ fun TamagotchiDevice(
                     Row(
                         modifier = Modifier.padding(horizontal = 10.dp)
                     ) {
-                        TamagotchiButton(R.drawable.button_play, "Play") {
-                            onPlay(); showButtons = false
-                        }
                         TamagotchiButton(R.drawable.button_sleep, "Sleep") {
                             onSleep(); showButtons = false
                         }

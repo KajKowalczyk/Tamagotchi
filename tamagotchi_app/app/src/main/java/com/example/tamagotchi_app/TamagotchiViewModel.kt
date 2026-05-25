@@ -17,14 +17,16 @@ class TamagotchiViewModel : ViewModel() {
     private lateinit var preferences: CharacterPreferences
     private lateinit var dailyStepGoalManager: DailyStepGoalManager
     private var initialized = false
-
+    private companion object {
+        const val STEPS_PER_HAPPINESS_REWARD = 100
+    }
     val eggHatched = mutableStateOf(false)
     val stats = mutableStateOf(character.getStats())
 
     val steps = mutableStateOf(0f)
-    val isCounting = mutableStateOf(false)
     val dailyStepsGoal = mutableStateOf(8000)
     val goalReachedToday = mutableStateOf(false)
+    val happinessRewardEvent = mutableStateOf(0)
 
     private var hungerTimer = 0
     private var cleanlinessTimer = 0
@@ -44,7 +46,7 @@ class TamagotchiViewModel : ViewModel() {
 
         dailyStepGoalManager = DailyStepGoalManager(
             steps = loadedData.steps,
-            initialSteps = loadedData.initialSteps,
+            lastSensorTotal = loadedData.lastSensorTotal,
             dailyStepsGoal = loadedData.dailyStepsGoal,
             goalReachedToday = loadedData.goalReachedToday,
             dailyGoalDate = loadedData.dailyGoalDate,
@@ -65,7 +67,7 @@ class TamagotchiViewModel : ViewModel() {
         initialized = true
     }
 
-    fun startGameLoop(totalStepsProvider: () -> Float) {
+    fun startGameLoop() {
         if (gameLoopStarted) {
             return
         }
@@ -75,7 +77,6 @@ class TamagotchiViewModel : ViewModel() {
             while (true) {
                 delay(1000)
                 tick()
-                updateSteps(totalStepsProvider())
             }
         }
     }
@@ -88,7 +89,7 @@ class TamagotchiViewModel : ViewModel() {
         fatigueTimer++
         saveTimer++
 
-        if (happinessTimer >= 3) {
+        if (happinessTimer >= 300) {
             character.happinessTick()
             happinessTimer = 0
         }
@@ -113,10 +114,6 @@ class TamagotchiViewModel : ViewModel() {
             fatigueTimer = 0
         }
 
-        if (goalReachedToday.value) {
-            character.happiness = 100
-        }
-
         refreshStats()
 
         if (saveTimer >= 45) {
@@ -126,21 +123,40 @@ class TamagotchiViewModel : ViewModel() {
     }
 
     fun updateSteps(totalSteps: Float) {
-        if (isCounting.value) {
-            dailyStepGoalManager.updateFromTotalSteps(totalSteps)
+        val previousSteps = steps.value
+        val wasGoalReached = goalReachedToday.value
+        val currentState = dailyStepGoalManager.updateFromTotalSteps(totalSteps)
+
+        val previousRewards =
+            (previousSteps / STEPS_PER_HAPPINESS_REWARD).toInt()
+        val currentRewards =
+            (currentState.steps / STEPS_PER_HAPPINESS_REWARD).toInt()
+
+        val earnedRewards = (currentRewards - previousRewards).coerceAtLeast(0)
+
+        if (earnedRewards > 0) {
+            character.rewardForWalking(earnedRewards)
+        }
+
+        if (!wasGoalReached && currentState.goalReachedToday) {
+            character.rewardForDailyGoal()
+        }
+
+        if (earnedRewards > 0 || (!wasGoalReached && currentState.goalReachedToday)) {
+            happinessRewardEvent.value++
+            refreshStats()
         }
     }
 
     fun updateDailyGoal(newGoal: Int) {
-        dailyStepGoalManager.updateGoal(newGoal)
-    }
+        val wasGoalReached = goalReachedToday.value
+        val currentState = dailyStepGoalManager.updateGoal(newGoal)
 
-    fun startCounting() {
-        isCounting.value = true
-    }
-
-    fun stopCounting() {
-        isCounting.value = false
+        if (!wasGoalReached && currentState.goalReachedToday) {
+            character.rewardForDailyGoal()
+            happinessRewardEvent.value++
+            refreshStats()
+        }
     }
 
     fun feed() {
@@ -152,12 +168,6 @@ class TamagotchiViewModel : ViewModel() {
         character.drink()
         refreshStats()
     }
-
-    fun play() {
-        character.play()
-        refreshStats()
-    }
-
     fun sleep() {
         character.sleep()
         refreshStats()
@@ -179,7 +189,7 @@ class TamagotchiViewModel : ViewModel() {
         preferences.saveData(
             character = character,
             steps = dailyStepGoalState.steps,
-            initialSteps = dailyStepGoalState.initialSteps,
+            lastSensorTotal = dailyStepGoalState.lastSensorTotal,
             dailyStepsGoal = dailyStepGoalState.dailyStepsGoal,
             goalReachedToday = dailyStepGoalState.goalReachedToday,
             dailyGoalDate = dailyStepGoalState.dailyGoalDate,

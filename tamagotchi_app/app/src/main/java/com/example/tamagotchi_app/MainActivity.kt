@@ -1,16 +1,19 @@
 package com.example.tamagotchi_app
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import com.example.tamagotchi_app.data.CharacterPreferences
 import com.example.tamagotchi_app.notifications.ReminderManager
 import com.example.tamagotchi_app.steps.StepsManager
@@ -21,6 +24,12 @@ class MainActivity : ComponentActivity() {
     private val viewModel by viewModels<TamagotchiViewModel>()
     private lateinit var stepsManager: StepsManager
     private lateinit var reminderManager: ReminderManager
+    private val requestPermissionsLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            if (hasActivityRecognitionPermission()) {
+                stepsManager.start()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,23 +38,11 @@ class MainActivity : ComponentActivity() {
         stepsManager = StepsManager(this)
         reminderManager = ReminderManager(this)
         reminderManager.clearAllReminders()
-        viewModel.startCounting()
-        stepsManager.start()
         stepsManager.onStepsChanged = { current ->
             viewModel.updateSteps(current)
         }
-        viewModel.startGameLoop {
-            stepsManager.totalSteps
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            requestPermissions(
-                arrayOf(
-                    Manifest.permission.ACTIVITY_RECOGNITION,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ),
-                100
-            )
-        }
+        viewModel.startGameLoop()
+        startStepCounterWhenPermitted()
         enableEdgeToEdge()
         setContent {
             Tamagotchi_appTheme {
@@ -55,22 +52,12 @@ class MainActivity : ComponentActivity() {
                         steps = viewModel.steps.value.toInt(),
                         dailyStepsGoal = viewModel.dailyStepsGoal.value,
                         goalReachedToday = viewModel.goalReachedToday.value,
-                        isCounting = viewModel.isCounting.value,
+                        happinessRewardEvent = viewModel.happinessRewardEvent.value,
                         characterTibimo = viewModel.characterTibimo,
                         isHatched = viewModel.eggHatched.value,
                         onHatched = viewModel::hatchEgg,
-                        onStart = {
-                            viewModel.startCounting()
-                            stepsManager.start()
-                            viewModel.updateSteps(stepsManager.totalSteps)
-                        },
-                        onStop = {
-                            viewModel.stopCounting()
-                            stepsManager.stop()
-                        },
                         onFeed = viewModel::feed,
                         onDrink = viewModel::drink,
-                        onPlay = viewModel::play,
                         onSleep = viewModel::sleep,
                         onClean = viewModel::clean,
                         onDailyGoalChange = viewModel::updateDailyGoal,
@@ -91,5 +78,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         stepsManager.stop()
+    }
+
+    private fun startStepCounterWhenPermitted() {
+        val missingPermissions = mutableListOf<String>()
+
+        if (!hasActivityRecognitionPermission()) {
+            missingPermissions += Manifest.permission.ACTIVITY_RECOGNITION
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            missingPermissions += Manifest.permission.POST_NOTIFICATIONS
+        }
+
+        if (missingPermissions.isEmpty()) {
+            stepsManager.start()
+        } else {
+            requestPermissionsLauncher.launch(missingPermissions.toTypedArray())
+        }
+    }
+
+    private fun hasActivityRecognitionPermission(): Boolean {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) ==
+            PackageManager.PERMISSION_GRANTED
     }
 }

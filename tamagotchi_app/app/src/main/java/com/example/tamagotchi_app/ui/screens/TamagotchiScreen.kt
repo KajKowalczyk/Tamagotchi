@@ -1,12 +1,9 @@
 package com.example.tamagotchi_app.ui.screens
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,14 +26,11 @@ fun TamagotchiScreen(
     steps: Int,
     dailyStepsGoal: Int,
     goalReachedToday: Boolean,
-    isCounting: Boolean,
+    happinessRewardEvent: Int,
     isHatched: Boolean,
     onHatched: () -> Unit,
-    onStart: () -> Unit,
-    onStop: () -> Unit,
     onFeed: () -> Unit,
     onDrink: () -> Unit,
-    onPlay: () -> Unit,
     onSleep: () -> Unit,
     onDailyGoalChange: (Int) -> Unit,
     characterTibimo: CharacterTibimo,
@@ -52,6 +46,11 @@ fun TamagotchiScreen(
         if (isHappy) {
             delay(2000)
             isHappy = false
+        }
+    }
+    LaunchedEffect(happinessRewardEvent) {
+        if (happinessRewardEvent > 0) {
+            isHappy = true
         }
     }
 
@@ -84,7 +83,6 @@ fun TamagotchiScreen(
             onHatched = onHatched,
             onFeed = { isHappy = true; onFeed() },
             onDrink = { isHappy = true; onDrink() },
-            onPlay = { isHappy = true; onPlay() },
             onSleep = onSleep,
             onClean = onClean,
 
@@ -129,17 +127,5 @@ fun TamagotchiScreen(
         )
 
         Spacer(modifier = Modifier.height(8.dp))
-
-        Row {
-            Button(onClick = onStart, enabled = !isCounting) {
-                Text("Start")
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(onClick = onStop, enabled = isCounting) {
-                Text("Stop")
-            }
-        }
     }
 }
