@@ -52,14 +52,15 @@ fun TamagotchiDevice(
     ) {
 
 
-        // Tamagotchi Device
+        // Tlo urzadzenia, na ktorym wyswietlane sa zwierzak, dymek i przyciski akcji.
         Image(
             painter = painterResource(id = R.drawable.ui_tamagotchi_pink),
             contentDescription = "tamagotchi device",
             modifier = Modifier.fillMaxSize()
         )
 
-        // Box na zwierzoka i jego thoughtBubble
+        // Obszar ekranu urzadzenia: w centrum znajduje sie jajko albo Tibimo,
+        // a w rogu pojawia sie dymek z aktualna potrzeba.
         Box(
             modifier = Modifier.size(200.dp),
             contentAlignment = Alignment.Center
@@ -71,11 +72,11 @@ fun TamagotchiDevice(
                 onHatched = onHatched
             )
 
-            // thoughtBubble znajduje się nad głową zwierzaczka
+            // Dymek jest lekko przesuniety nad glowe postaci, zeby nie zaslanial animacji.
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = (-5).dp, y = 15.dp) // Adjusted offset to bring the larger bubble closer to the pet
+                    .offset(x = (-5).dp, y = 15.dp)
             ) {
                 ThoughtBubble(activeBubble)
             }
@@ -83,15 +84,13 @@ fun TamagotchiDevice(
 
 
 
-        //blank Box ktory bedzie sluzyl jako placeholder przyciskow
+        // Obszar dotykowy - użytkownik klikający w jego strefę rozwija menu
         Box(
 
             modifier = Modifier
                 .align(Alignment.Center)
                 .width(219.dp)
                 .height(145.dp)
-               // .offset(y = (35).dp)
-               // .offset(x = (15).dp)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
@@ -147,7 +146,7 @@ fun ThoughtBubble(bubble: BubbleType?) {
         Image(
             painter            = painterResource(id = icon),
             contentDescription = "Speech bubble ${bubble?.name}",
-            modifier           = Modifier.size(60.dp) // Increased from 40.dp
+            modifier           = Modifier.size(60.dp)
         )
 
 
@@ -187,12 +186,13 @@ fun AnimatedEgg(
 
     var currentFrame by remember { mutableIntStateOf(0) }
 
-    //Rozbijajace sie jajko frame by frame
+    // Sekwencja wyklucia przechodzi przez kolejne klatki jajka, a po ostatniej
+    // informuje stan gry, ze Tibimo jest juz wykluty.
     LaunchedEffect(isHatched) {
         if (!isHatched) {
             currentFrame = 0
             while (currentFrame < frames.size - 1) {
-                delay(500) // czas kiedy przechodzi do kolejnej
+                delay(500)
                 currentFrame++
             }
             onHatched()

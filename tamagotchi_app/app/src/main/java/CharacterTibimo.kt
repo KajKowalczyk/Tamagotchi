@@ -8,9 +8,8 @@ enum class TibimoLifeStage { BABY, TODDLER, ADULT }
 
 enum class BubbleType { FOOD, WATER, WALK }
 
-//Nie wiem czy ta nazwa bedzie dobra
-//Klasa służy do "translatowania" numerkow z klasy Charakter na jego aktualny stan, ile ma teraz lat co potrzebuje itp.
-
+// Zamienia surowe statystyki postaci na informacje potrzebne interfejsowi:
+// etap zycia, nastroj oraz dymek z najpilniejsza potrzeba.
 class CharacterTibimo {
     val sadness_Meter = 10
     val sleep_Meter = 90

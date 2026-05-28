@@ -15,10 +15,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-//Eksperymentalne podejscie do trzymania stanow tibimo - klasa enum
-
-//Animacje Tibimo podzielone na jego stage zycia - baby, toddler, adult
-//Funkcja wysyła zestaw animacji zgodnie z otrzymanymi informacjami o jego stanie emocji i na jakim etapie zycia jest
+// Wybiera zestaw klatek animacji na podstawie etapu zycia i aktualnego nastroju Tibimo
+// Dzieki temu UI moze sterowac postacia przez proste enumy zamiast bezposrednio wybierac grafiki
 @Composable
 fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
 
@@ -49,10 +47,11 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
     LaunchedEffect(state, lifeStage) {
         while (true) {
             if (state == TibimoMood.IDLE) {
-                // Okazjonalnie sie porusza w jedną albo drugą strone (50% szansy)
+                // W stanie bezczynnosci Tibimo czasem przesuwa sie lekko w bok, zeby postac nie wygladala na calkiem statyczna
+
                 if ((1..100).random() <= 50) {
                     val targetOffset = ((-20)..20).random().dp
-                    // Poruszaj sie do danego miejsca w jakims tam opoznieniem
+                    // Ruch jest rozbity na male kroki
                     val steps = 10
                     val currentVal = offsetX.value
                     val diff = (targetOffset.value - currentVal) / steps
@@ -62,17 +61,17 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
                     }
                 }
 
-                // Animacja nie odpala sie co chwile, tylko "okazjonalnie"
+                // Animacja idle odtwarza sie raz, po czym postac wraca do pierwszej klatki
                 for (i in 0 until frames.size) {
                     currentFrame = i
                     delay(200)
                 }
-                // Zostaje na frame 1, nastepnie odpala cala animacje w przeciagu 3 do 6 sekund
+                // Losowa pauza sprawia dzięki której Tibimo się nie zapętla
                 currentFrame = 0
                 delay((3000..6000).random().toLong())
             } else {
-                offsetX = 0.dp // Zresetuj pozycje dla innych stanów humorku
-                // (narazie) dla innych robi ciagle
+                // Pozostale nastroje animuja sie ciagle i bez bocznego przesuniecia
+                offsetX = 0.dp
                 delay(175)
                 currentFrame = (currentFrame + 1) % frames.size
             }
