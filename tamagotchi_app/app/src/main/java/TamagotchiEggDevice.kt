@@ -134,7 +134,7 @@ fun TamagotchiDevice(
                         TamagotchiButton(R.drawable.button_sleep, "Sleep") {
                             onSleep(); showButtons = false
                         }
-                        
+
                     }
                 }
             }
