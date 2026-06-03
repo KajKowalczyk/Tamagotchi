@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun TamagotchiDevice(
@@ -51,6 +52,17 @@ fun TamagotchiDevice(
         contentAlignment = Alignment.Center
     ) {
 
+
+        Image(
+            painter = painterResource(id = R.drawable.room_idle),
+            contentDescription = "tamagotchi room",
+            modifier = Modifier
+                .align(Alignment.Center)
+                .width(294.dp)
+                .height(223.dp)
+                .offset(y = 5.dp),
+            contentScale = ContentScale.FillBounds
+        )
 
         // Tlo urzadzenia, na ktorym wyswietlane sa zwierzak, dymek i przyciski akcji.
         Image(
@@ -122,6 +134,7 @@ fun TamagotchiDevice(
                         TamagotchiButton(R.drawable.button_sleep, "Sleep") {
                             onSleep(); showButtons = false
                         }
+                        
                     }
                 }
             }
