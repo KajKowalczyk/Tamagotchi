@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
                         onDrink = viewModel::drink,
                         onSleep = viewModel::sleep,
                         onClean = viewModel::clean,
+                        onWalk = stepsManager::start,
                         onDailyGoalChange = viewModel::updateDailyGoal,
                         modifier = Modifier.padding(innerPadding)
                     )

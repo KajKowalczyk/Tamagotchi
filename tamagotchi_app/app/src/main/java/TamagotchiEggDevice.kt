@@ -29,10 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.decode.ImageDecoderDecoder
+import coil.request.ImageRequest
 import com.example.tamagotchi_app.character.CharacterStats
 import kotlinx.coroutines.delay
 
@@ -47,12 +51,22 @@ fun TamagotchiDevice(
     onFeed: () -> Unit,
     onDrink: () -> Unit,
     onSleep: () -> Unit,
-    onClean: () -> Unit
+    onClean: () -> Unit,
+    onWalk: () -> Unit,
 ) {
 
 
     var showButtons by remember { mutableStateOf(false) }
     var showStats by remember { mutableStateOf(false) }
+    var roomBackground by remember { mutableIntStateOf(R.drawable.room_idle) }
+    val context = LocalContext.current
+
+    LaunchedEffect(roomBackground) {
+        if (roomBackground != R.drawable.room_idle && roomBackground != R.drawable.moving_road) {
+            delay(2000)
+            roomBackground = R.drawable.room_idle
+        }
+    }
 
 
     Box(
@@ -63,16 +77,32 @@ fun TamagotchiDevice(
     ) {
 
 
-        Image(
-            painter = painterResource(id = R.drawable.room_idle),
-            contentDescription = "tamagotchi room",
-            modifier = Modifier
-                .align(Alignment.Center)
-                .width(294.dp)
-                .height(223.dp)
-                .offset(y = 5.dp),
-            contentScale = ContentScale.FillBounds
-        )
+        if (roomBackground == R.drawable.moving_road) {
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(R.drawable.moving_road)
+                    .decoderFactory(ImageDecoderDecoder.Factory())
+                    .build(),
+                contentDescription = "walking road",
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .width(346.dp)
+                    .height(225.dp)
+                    .offset(y = 5.dp),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Image(
+                painter = painterResource(id = roomBackground),
+                contentDescription = "tamagotchi room",
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .width(346.dp)
+                    .height(225.dp)
+                    .offset(y = 5.dp),
+                contentScale = ContentScale.Crop
+            )
+        }
 
 
 
@@ -143,10 +173,13 @@ fun TamagotchiDevice(
                         modifier = Modifier.padding(horizontal = 10.dp)
                     ) {
                         TamagotchiButton(R.drawable.button_eat, "Feed") {
-                            onFeed(); showButtons = false
+                            roomBackground = R.drawable.room_kitchen; onFeed(); showButtons = false
                         }
                         TamagotchiButton(R.drawable.button_drink, "Drink") {
-                            onDrink(); showButtons = false
+                            roomBackground = R.drawable.room_kitchen; onDrink(); showButtons = false
+                        }
+                        TamagotchiButton(buttonIcon = R.drawable.button_walking, desc = "Walk") {
+                            roomBackground = R.drawable.moving_road; onWalk(); showButtons = false
                         }
                     }
                     Row(
