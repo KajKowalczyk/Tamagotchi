@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,6 +43,7 @@ import coil.request.ImageRequest
 import com.example.tamagotchi_app.character.CharacterStats
 import kotlinx.coroutines.delay
 
+
 @Composable
 fun TamagotchiDevice(
     stats: CharacterStats,
@@ -47,12 +51,17 @@ fun TamagotchiDevice(
     activeBubble: BubbleType?,
     lifeStage:    TibimoLifeStage,
     isHatched:    Boolean,
+    steps: Int,
+    dailyStepsGoal: Int,
+    goalReachedToday: Boolean,
+    isWalking: Boolean,
     onHatched:    () -> Unit,
     onFeed: () -> Unit,
     onDrink: () -> Unit,
     onSleep: () -> Unit,
     onClean: () -> Unit,
     onWalk: () -> Unit,
+    onStopWalk: () -> Unit,
 ) {
 
 
@@ -65,6 +74,14 @@ fun TamagotchiDevice(
         if (roomBackground != R.drawable.room_idle && roomBackground != R.drawable.moving_road) {
             delay(2000)
             roomBackground = R.drawable.room_idle
+        }
+    }
+
+    LaunchedEffect(isWalking) {
+        roomBackground = if (isWalking) {
+            R.drawable.moving_road
+        } else {
+            R.drawable.room_idle
         }
     }
 
@@ -106,17 +123,52 @@ fun TamagotchiDevice(
 
 
 
-        // Tlo urzadzenia, na ktorym wyswietlane sa zwierzak, dymek i przyciski akcji.
+        // Tlo urzadzenia, na ktorym wyswietlane sa Tibimo, dymek i przyciski akcji.
         Image(
             painter = painterResource(id = R.drawable.ui_tamagotchi_pink),
             contentDescription = "tamagotchi device",
             modifier = Modifier.fillMaxSize()
         )
 
+        if (isWalking) {
+            Column(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .width(220.dp)
+                    .height(225.dp)
+                    .offset(y = 5.dp)
+                    .padding(top = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = if (goalReachedToday) {
+                        "Cel krokow osiagniety"
+                    } else {
+                        "Zostalo: ${(dailyStepsGoal - steps).coerceAtLeast(0)} krokow"
+                    },
+                    color = Color(0xFF2C2728),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    text = "Przeszedles: $steps krokow",
+                    color = Color(0xFF2C2728),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
         // Obszar ekranu urzadzenia: w centrum znajduje sie jajko albo Tibimo,
         // a w rogu pojawia sie dymek z aktualna potrzeba.
         Box(
-            modifier = Modifier.size(200.dp),
+            modifier = Modifier
+                .size(200.dp)
+                .offset(y = if (isWalking) 34.dp else 0.dp),
             contentAlignment = Alignment.Center
         ) {
             AnimatedEgg(
@@ -135,17 +187,6 @@ fun TamagotchiDevice(
                 ThoughtBubble(activeBubble)
             }
         }
-
-        AnimatedVisibility(
-            visible = showStats,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier.align(Alignment.Center)
-        ) {
-            StatsOverlay(stats) { showStats = false }
-        }
-
-
 
         // Obszar dotykowy - użytkownik klikający w jego strefę rozwija menu
         Box(
@@ -169,32 +210,52 @@ fun TamagotchiDevice(
                     verticalArrangement = Arrangement.spacedBy(5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp)
-                    ) {
-                        TamagotchiButton(R.drawable.button_eat, "Feed") {
-                            roomBackground = R.drawable.room_kitchen; onFeed(); showButtons = false
+                    if (isWalking) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        ) {
+                            TamagotchiButton(buttonIcon = R.drawable.button_stopwalking, desc = "Stop walking") {
+                                onStopWalk()
+                                showButtons = false
+                            }
                         }
-                        TamagotchiButton(R.drawable.button_drink, "Drink") {
-                            roomBackground = R.drawable.room_kitchen; onDrink(); showButtons = false
+                    } else {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        ) {
+                            TamagotchiButton(R.drawable.button_eat, "Feed") {
+                                roomBackground = R.drawable.room_kitchen; onFeed(); showButtons = false
+                            }
+                            TamagotchiButton(R.drawable.button_drink, "Drink") {
+                                roomBackground = R.drawable.room_kitchen; onDrink(); showButtons = false
+                            }
+                            TamagotchiButton(buttonIcon = R.drawable.button_walking, desc = "Walk") {
+                                onWalk(); showButtons = false
+                            }
                         }
-                        TamagotchiButton(buttonIcon = R.drawable.button_walking, desc = "Walk") {
-                            roomBackground = R.drawable.moving_road; onWalk(); showButtons = false
-                        }
-                    }
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp)
-                    ) {
-                        TamagotchiButton(R.drawable.button_sleep, "Sleep") {
-                            onSleep(); showButtons = false
-                        }
-                        TamagotchiButton(R.drawable.button_statistics, "Stats") {
-                            showStats = !showStats; showButtons = false
-                        }
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        ) {
+                            TamagotchiButton(R.drawable.button_sleep, "Sleep") {
+                                onSleep(); showButtons = false
+                            }
+                            TamagotchiButton(R.drawable.button_statistics, "Stats") {
+                                showStats = !showStats; showButtons = false
+                            }
 
+                        }
                     }
                 }
             }
+        }
+
+        AnimatedVisibility(
+            visible = showStats,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.Center)
+        ) {
+            StatsOverlay(stats) { showStats = false }
         }
     }
 }
@@ -203,19 +264,35 @@ fun TamagotchiDevice(
 fun StatsOverlay(stats: CharacterStats, onClose: () -> Unit) {
     Box(
         modifier = Modifier
-            .width(242.dp)
-            .height(184.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .width(232.dp)
+            .height(176.dp)
+            .clip(RoundedCornerShape(4.dp))
             .background(Color.White.copy(alpha = 0.9f))
-            .clickable { onClose() }
             .padding(8.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
         Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = "STATISTICS", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(text = "STATYSTYKI", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(
+                    text = "X",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clickable { onClose() }
+                )
+            }
             
             StatBar(label = "Hunger", value = stats.hunger / 100f)
             StatBar(label = "Thirst", value = stats.thirst / 100f)
@@ -238,7 +315,7 @@ fun StatBar(label: String, value: Float) {
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
-            color = Color(0xFFFF69B4),
+            color = Color(0xFFD5B66E),
             trackColor = Color.LightGray
         )
     }

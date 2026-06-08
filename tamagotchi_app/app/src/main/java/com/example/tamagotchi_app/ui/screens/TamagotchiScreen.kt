@@ -19,16 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.tamagotchi_app.CharacterTibimo
 import com.example.tamagotchi_app.TamagotchiDevice
+import com.example.tamagotchi_app.TibimoMood
 import com.example.tamagotchi_app.character.CharacterStats
 import kotlinx.coroutines.delay
 
-//Najważniejsza funkcja odpowiedzialna za wyświetlanie
 @Composable
 fun TamagotchiScreen(
     stats: CharacterStats,
     steps: Int,
     dailyStepsGoal: Int,
     goalReachedToday: Boolean,
+    isWalking: Boolean,
     happinessRewardEvent: Int,
     isHatched: Boolean,
     onHatched: () -> Unit,
@@ -39,13 +40,15 @@ fun TamagotchiScreen(
     characterTibimo: CharacterTibimo,
     modifier: Modifier = Modifier,
     onClean: () -> Unit,
-    onWalk: () -> Unit
+    onWalk: () -> Unit,
+    onStopWalk: () -> Unit
 ) {
     var dailyGoalInput by remember(dailyStepsGoal) { mutableStateOf(dailyStepsGoal.toString()) }
 
     val lifeStage = characterTibimo.CheckCurrentLifeStage(stats.age)
 
     var isHappy by remember { mutableStateOf(false) }
+    var forceIdleAfterStopWalking by remember { mutableStateOf(false) }
     LaunchedEffect(isHappy) {
         if (isHappy) {
             delay(2000)
@@ -54,77 +57,78 @@ fun TamagotchiScreen(
     }
     LaunchedEffect(happinessRewardEvent) {
         if (happinessRewardEvent > 0) {
+            forceIdleAfterStopWalking = false
             isHappy = true
+        }
+    }
+    LaunchedEffect(isWalking) {
+        if (isWalking) {
+            forceIdleAfterStopWalking = false
         }
     }
 
     val tibimoMood = characterTibimo.CheckCurrentTibimoState(
-        isHappy   = isHappy,
-        fatigue   = stats.fatigue,
-        hunger    = stats.hunger,
-        thirst    = stats.thirst,
+        isHappy = isHappy,
+        fatigue = stats.fatigue,
+        hunger = stats.hunger,
+        thirst = stats.thirst,
         happiness = stats.happiness
     )
 
     val activeBubble = characterTibimo.resolveBubble(
-        isHappy   = isHappy,
-        hunger    = stats.hunger,
-        thirst    = stats.thirst,
+        isHappy = isHappy,
+        hunger = stats.hunger,
+        thirst = stats.thirst,
         happiness = stats.happiness
     )
-
 
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        //TamagotchiDevice bierze faktyczne funkcje z Character i se wpisuje
         TamagotchiDevice(
             stats = stats,
-            petState = tibimoMood,
+            petState = if (forceIdleAfterStopWalking) TibimoMood.IDLE else tibimoMood,
             activeBubble = activeBubble,
             lifeStage = lifeStage,
             isHatched = isHatched,
+            steps = steps,
+            dailyStepsGoal = dailyStepsGoal,
+            goalReachedToday = goalReachedToday,
+            isWalking = isWalking,
             onHatched = onHatched,
-            onFeed = { isHappy = true; onFeed() },
-            onDrink = { isHappy = true; onDrink() },
-            onSleep = onSleep,
-            onClean = onClean,
-            onWalk = onWalk,
-
-            )
-
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(text = "Kroki od startu: $steps")
-        Text(text = "Cel dzienny kroków: $dailyStepsGoal")
-        Text(
-            text = if (goalReachedToday) {
-                "Cel osiągnięty - Tamagotchi szczęśliwe do końca dnia!"
-            } else {
-                "Do celu brakuje: ${(dailyStepsGoal - steps).coerceAtLeast(0)}"
+            onFeed = { forceIdleAfterStopWalking = false; isHappy = true; onFeed() },
+            onDrink = { forceIdleAfterStopWalking = false; isHappy = true; onDrink() },
+            onSleep = { forceIdleAfterStopWalking = false; onSleep() },
+            onClean = { forceIdleAfterStopWalking = false; onClean() },
+            onWalk = { forceIdleAfterStopWalking = false; onWalk() },
+            onStopWalk = {
+                forceIdleAfterStopWalking = true
+                isHappy = false
+                onStopWalk()
             }
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField(
-            value = dailyGoalInput,
-            onValueChange = { value ->
-                val filtered = value.filter { it.isDigit() }
-                dailyGoalInput = filtered
-                filtered.toIntOrNull()?.let { parsed ->
-                    if (parsed > 0) {
-                        onDailyGoalChange(parsed)
+        if (isWalking) {
+            OutlinedTextField(
+                value = dailyGoalInput,
+                onValueChange = { value ->
+                    val filtered = value.filter { it.isDigit() }
+                    dailyGoalInput = filtered
+                    filtered.toIntOrNull()?.let { parsed ->
+                        if (parsed > 0) {
+                            onDailyGoalChange(parsed)
+                        }
                     }
-                }
-            },
-            label = { Text("Ustaw cel kroków (domyślnie 8000)") },
-            keyboardOptions = KeyboardOptions.Default,
-            singleLine = true
-        )
+                },
+                label = { Text("Ustaw cel krokow (domyslnie 8000)") },
+                keyboardOptions = KeyboardOptions.Default,
+                singleLine = true
+            )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
     }

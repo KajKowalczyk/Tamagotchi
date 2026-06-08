@@ -12,6 +12,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import com.example.tamagotchi_app.data.CharacterPreferences
@@ -24,11 +25,14 @@ class MainActivity : ComponentActivity() {
     private val viewModel by viewModels<TamagotchiViewModel>()
     private lateinit var stepsManager: StepsManager
     private lateinit var reminderManager: ReminderManager
+    private val isWalking = mutableStateOf(false)
+    private var startWalkingAfterPermission = false
     private val requestPermissionsLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-            if (hasActivityRecognitionPermission()) {
-                stepsManager.start()
+            if (hasActivityRecognitionPermission() && startWalkingAfterPermission) {
+                startWalking()
             }
+            startWalkingAfterPermission = false
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +46,6 @@ class MainActivity : ComponentActivity() {
             viewModel.updateSteps(current)
         }
         viewModel.startGameLoop()
-        startStepCounterWhenPermitted()
         enableEdgeToEdge()
         setContent {
             Tamagotchi_appTheme {
@@ -52,6 +55,7 @@ class MainActivity : ComponentActivity() {
                         steps = viewModel.steps.value.toInt(),
                         dailyStepsGoal = viewModel.dailyStepsGoal.value,
                         goalReachedToday = viewModel.goalReachedToday.value,
+                        isWalking = isWalking.value,
                         happinessRewardEvent = viewModel.happinessRewardEvent.value,
                         characterTibimo = viewModel.characterTibimo,
                         isHatched = viewModel.eggHatched.value,
@@ -60,7 +64,8 @@ class MainActivity : ComponentActivity() {
                         onDrink = viewModel::drink,
                         onSleep = viewModel::sleep,
                         onClean = viewModel::clean,
-                        onWalk = stepsManager::start,
+                        onWalk = ::startWalkingWhenPermitted,
+                        onStopWalk = ::stopWalking,
                         onDailyGoalChange = viewModel::updateDailyGoal,
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -81,7 +86,7 @@ class MainActivity : ComponentActivity() {
         stepsManager.stop()
     }
 
-    private fun startStepCounterWhenPermitted() {
+    private fun startWalkingWhenPermitted() {
         val missingPermissions = mutableListOf<String>()
 
         if (!hasActivityRecognitionPermission()) {
@@ -95,10 +100,21 @@ class MainActivity : ComponentActivity() {
         }
 
         if (missingPermissions.isEmpty()) {
-            stepsManager.start()
+            startWalking()
         } else {
+            startWalkingAfterPermission = true
             requestPermissionsLauncher.launch(missingPermissions.toTypedArray())
         }
+    }
+
+    private fun startWalking() {
+        stepsManager.start()
+        isWalking.value = true
+    }
+
+    private fun stopWalking() {
+        stepsManager.stop()
+        isWalking.value = false
     }
 
     private fun hasActivityRecognitionPermission(): Boolean {
