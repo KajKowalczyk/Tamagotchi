@@ -50,9 +50,9 @@ enum class AlarmType(
         notificationId = 5,
         title = "Tamagotchi",
         message = "Jestem zmęczony",
-        threshold = 80,
+        threshold = 20,
         tickSeconds = 15,
-        direction = AlarmDirection.INCREASES
+        direction = AlarmDirection.DECREASES
     )
 }
 enum class AlarmDirection {

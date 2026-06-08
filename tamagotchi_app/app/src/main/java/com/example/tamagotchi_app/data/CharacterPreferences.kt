@@ -35,12 +35,16 @@ class CharacterPreferences(
             apply()
         }
     }
-
+    fun saveClosingTime() {
+        prefs.edit()
+            .putLong("closingTime", System.currentTimeMillis())
+            .apply()
+    }
     fun loadData(character: Character): CharacterSaveState {
         character.hunger = prefs.getInt("hunger", 50)
         character.thirst = prefs.getInt("thirst", 50)
         character.happiness = prefs.getInt("happiness", 50)
-        character.fatigue = prefs.getInt("fatigue", 0)
+        character.fatigue = prefs.getInt("fatigue", 50)
         character.age = prefs.getInt("age", 0)
         character.weight = prefs.getInt("weight", 5)
         character.cleanliness = prefs.getInt("cleanliness", 50)
@@ -62,11 +66,5 @@ class CharacterPreferences(
             closingTime = prefs.getLong("closingTime", System.currentTimeMillis()),
             eggHatched = prefs.getBoolean("eggHatched", false)
         )
-    }
-
-    fun saveClosingTime() {
-        prefs.edit()
-            .putLong("closingTime", System.currentTimeMillis())
-            .apply()
     }
 }

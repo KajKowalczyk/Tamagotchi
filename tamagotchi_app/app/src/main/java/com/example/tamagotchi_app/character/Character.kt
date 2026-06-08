@@ -4,7 +4,7 @@ open class Character {
     var hunger: Int = 50
     var thirst: Int = 50
     var happiness: Int = 50
-    var fatigue: Int = 0
+    var fatigue: Int = 50
     var cleanliness: Int = 50
     var age: Int = 0
     var weight: Int = 5
@@ -19,7 +19,7 @@ open class Character {
         happiness = (happiness - 1).coerceIn(0, 100)
     }
     fun fatigueTick(){
-        fatigue = (fatigue + 1).coerceIn(0, 100)
+        fatigue = (fatigue - 1).coerceIn(0, 100)
     }
 
     fun cleanlinessTick() {
@@ -45,14 +45,14 @@ open class Character {
     // wbijanie statystyk chodzeniem
     fun rewardForWalking(rewardCount: Int) {
         happiness = (happiness + rewardCount * 5).coerceIn(0, 100)
-        fatigue = (fatigue + rewardCount * 2).coerceIn(0, 100)
+        fatigue = (fatigue - rewardCount * 2).coerceIn(0, 100)
     }
     fun rewardForDailyGoal() {
         happiness = (happiness + 20).coerceIn(0, 100)
     }
     //funkcja odpowiedzialna za spanie
     fun sleep() {
-        fatigue = (fatigue - 40).coerceIn(0, 100)
+        fatigue = (fatigue + 20).coerceIn(0, 100)
     }
     //Funkcja jeszcze nie ma zastosowania, dodać trzeba aby w końcu dodawało wiek, który będzie wpływał
     //Na szybkość spadania statystyk oraz żeby podpiąć wygląd dziecka/doroslego/starego

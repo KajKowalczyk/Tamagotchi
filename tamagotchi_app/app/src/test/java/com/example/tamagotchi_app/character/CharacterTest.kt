@@ -12,7 +12,7 @@ class CharacterTest {
         assertEquals(50, stats.hunger)
         assertEquals(50, stats.thirst)
         assertEquals(50, stats.happiness)
-        assertEquals(0, stats.fatigue)
+        assertEquals(50, stats.fatigue)
         assertEquals(50, stats.cleanliness)
         assertEquals(0, stats.age)
         assertEquals(5, stats.weight)
@@ -32,26 +32,22 @@ class CharacterTest {
         assertEquals(49, stats.hunger)
         assertEquals(49, stats.thirst)
         assertEquals(49, stats.happiness)
-        assertEquals(1, stats.fatigue)
+        assertEquals(49, stats.fatigue)
         assertEquals(49, stats.cleanliness)
 
         repeat(100) {
             character.hungerTick()
             character.thirstTick()
             character.happinessTick()
+            character.fatigueTick()
             character.cleanlinessTick()
         }
         stats = character.getStats()
         assertEquals(0, stats.hunger)
         assertEquals(0, stats.thirst)
         assertEquals(0, stats.happiness)
+        assertEquals(0, stats.fatigue)
         assertEquals(0, stats.cleanliness)
-
-        repeat(200) {
-            character.fatigueTick()
-        }
-        stats = character.getStats()
-        assertEquals(100, stats.fatigue)
     }
 
     @Test
@@ -109,25 +105,25 @@ class CharacterTest {
     }
 
     @Test
-    fun sleepDecreasesFatigue() {
+    fun sleepIncreasesFatigue() {
         val character = Character()
         character.fatigue = 50
 
         character.sleep()
 
         val stats = character.getStats()
-        assertEquals(10, stats.fatigue)
+        assertEquals(90, stats.fatigue)
     }
 
     @Test
-    fun sleepCoercesAtMinimum() {
+    fun sleepCoercesAtMaximum() {
         val character = Character()
-        character.fatigue = 20
+        character.fatigue = 80
 
         character.sleep()
 
         val stats = character.getStats()
-        assertEquals(0, stats.fatigue)
+        assertEquals(100, stats.fatigue)
     }
 
     @Test
@@ -141,16 +137,16 @@ class CharacterTest {
     }
 
     @Test
-    fun rewardForWalkingIncreasesHappinessAndFatigue() {
+    fun rewardForWalkingIncreasesHappinessAndDecreasesFatigue() {
         val character = Character()
         character.happiness = 50
-        character.fatigue = 20
+        character.fatigue = 50
 
         character.rewardForWalking(3)
 
         val stats = character.getStats()
         assertEquals(65, stats.happiness)
-        assertEquals(26, stats.fatigue)
+        assertEquals(44, stats.fatigue)
     }
 
     @Test

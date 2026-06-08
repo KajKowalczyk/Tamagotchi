@@ -117,7 +117,7 @@ class SharedPreferencesIntegrationTest {
         assertEquals(50, character.hunger)
         assertEquals(50, character.thirst)
         assertEquals(50, character.happiness)
-        assertEquals(0, character.fatigue)
+        assertEquals(50, character.fatigue)
         assertEquals(0, character.age)
         assertEquals(5, character.weight)
         assertEquals(50, character.cleanliness)
