@@ -5,5 +5,6 @@ data class OfflineTicks(
     val cleanliness: Int,
     val thirst: Int,
     val happiness: Int,
-    val fatigue: Int
+    val fatigue: Int,
+    val age: Int
 )

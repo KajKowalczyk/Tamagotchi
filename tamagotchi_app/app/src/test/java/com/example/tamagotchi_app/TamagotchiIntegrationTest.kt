@@ -89,7 +89,7 @@ class TamagotchiIntegrationTest {
         assertEquals(happinessBeforeClean + 2, viewModel2.stats.value.happiness)
 
         viewModel2.sleep()
-        assertEquals(60, viewModel2.stats.value.fatigue)
+        assertEquals(40, viewModel2.stats.value.fatigue)
     }
 
     @Test

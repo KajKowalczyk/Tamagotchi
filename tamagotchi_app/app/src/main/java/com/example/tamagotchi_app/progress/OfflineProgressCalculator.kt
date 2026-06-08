@@ -13,7 +13,8 @@ class OfflineProgressCalculator {
             cleanliness = (elapsedSeconds / 5L).toInt(),
             thirst = (elapsedSeconds / 5L).toInt(),
             happiness = (elapsedSeconds / 3L).toInt(),
-            fatigue = (elapsedSeconds / 60L).toInt()
+            fatigue = (elapsedSeconds / 60L).toInt(),
+            age = (elapsedSeconds / 86400L).toInt()
         )
     }
 
@@ -23,5 +24,6 @@ class OfflineProgressCalculator {
         character.thirst = (character.thirst - ticks.thirst).coerceIn(0, 100)
         character.happiness = (character.happiness - ticks.happiness).coerceIn(0, 100)
         character.fatigue = (character.fatigue - ticks.fatigue).coerceIn(0, 100)
+        repeat(ticks.age) { character.aging() }
     }
 }
