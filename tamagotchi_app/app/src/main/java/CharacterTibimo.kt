@@ -6,7 +6,7 @@ enum class TibimoMood { IDLE , HAPPY, SAD, SLEEP }
 
 enum class TibimoLifeStage { BABY, TODDLER, ADULT }
 
-enum class BubbleType { FOOD, WATER, WALK }
+enum class BubbleType { FOOD, WATER, SLEEP, CLEAN }
 
 // Zamienia surowe statystyki postaci na informacje potrzebne interfejsowi:
 // etap zycia, nastroj oraz dymek z najpilniejsza potrzeba.
@@ -27,12 +27,14 @@ class CharacterTibimo {
         fatigue:   Int,
         hunger:    Int,
         thirst:    Int,
-        happiness: Int
+        happiness: Int,
+        cleanliness: Int
     ): TibimoMood = when {
         isHappy                                -> TibimoMood.HAPPY
         fatigue < sleep_Meter                  -> TibimoMood.SLEEP
         hunger < sadness_Meter || thirst < sadness_Meter
-                || happiness < sadness_Meter   -> TibimoMood.SAD
+                || happiness < sadness_Meter
+                || cleanliness < sadness_Meter -> TibimoMood.SAD
         else                                   -> TibimoMood.IDLE
 
     }
@@ -41,12 +43,14 @@ class CharacterTibimo {
         isHappy:   Boolean,
         hunger:    Int,
         thirst:    Int,
-        happiness: Int
+        happiness: Int,
+        cleanliness: Int
     ): BubbleType? = when {
         isHappy                    -> null
         hunger    < sadness_Meter  -> BubbleType.FOOD
         thirst    < sadness_Meter  -> BubbleType.WATER
-        happiness < sadness_Meter  -> BubbleType.WALK
+        happiness < sadness_Meter  -> BubbleType.SLEEP
+        cleanliness < sadness_Meter -> BubbleType.CLEAN
         else                       -> null
     }
 }

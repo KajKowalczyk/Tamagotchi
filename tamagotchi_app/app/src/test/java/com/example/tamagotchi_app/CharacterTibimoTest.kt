@@ -29,7 +29,8 @@ class CharacterTibimoTest {
                 fatigue = 95,
                 hunger = 5,
                 thirst = 5,
-                happiness = 5
+                happiness = 5,
+                cleanliness = 50
             )
         )
 
@@ -40,7 +41,8 @@ class CharacterTibimoTest {
                 fatigue = 9,
                 hunger = 5,
                 thirst = 5,
-                happiness = 5
+                happiness = 5,
+                cleanliness = 50
             )
         )
 
@@ -51,7 +53,8 @@ class CharacterTibimoTest {
                 fatigue = 50,
                 hunger = 9,
                 thirst = 50,
-                happiness = 50
+                happiness = 50,
+                cleanliness = 50
             )
         )
         assertEquals(
@@ -61,7 +64,8 @@ class CharacterTibimoTest {
                 fatigue = 50,
                 hunger = 50,
                 thirst = 9,
-                happiness = 50
+                happiness = 50,
+                cleanliness = 50
             )
         )
         assertEquals(
@@ -71,7 +75,20 @@ class CharacterTibimoTest {
                 fatigue = 50,
                 hunger = 50,
                 thirst = 50,
-                happiness = 9
+                happiness = 9,
+                cleanliness = 50
+            )
+        )
+
+        assertEquals(
+            TibimoMood.SAD,
+            characterTibimo.CheckCurrentTibimoState(
+                isHappy = false,
+                fatigue = 50,
+                hunger = 50,
+                thirst = 50,
+                happiness = 50,
+                cleanliness = 9
             )
         )
 
@@ -82,7 +99,8 @@ class CharacterTibimoTest {
                 fatigue = 50,
                 hunger = 50,
                 thirst = 50,
-                happiness = 50
+                happiness = 50,
+                cleanliness = 50
             )
         )
     }
@@ -91,23 +109,28 @@ class CharacterTibimoTest {
     fun resolveBubbleDeterminesNeedCorrectly() {
         val characterTibimo = CharacterTibimo()
 
-        assertNull(characterTibimo.resolveBubble(isHappy = true, hunger = 5, thirst = 5, happiness = 5))
+        assertNull(characterTibimo.resolveBubble(isHappy = true, hunger = 5, thirst = 5, happiness = 5, cleanliness = 5))
 
         assertEquals(
             BubbleType.FOOD,
-            characterTibimo.resolveBubble(isHappy = false, hunger = 9, thirst = 50, happiness = 50)
+            characterTibimo.resolveBubble(isHappy = false, hunger = 9, thirst = 50, happiness = 50, cleanliness = 50)
         )
 
         assertEquals(
             BubbleType.WATER,
-            characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 9, happiness = 50)
+            characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 9, happiness = 50, cleanliness = 50)
         )
 
         assertEquals(
-            BubbleType.WALK,
-            characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 10, happiness = 9)
+            BubbleType.SLEEP,
+            characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 10, happiness = 9, cleanliness = 50)
         )
 
-        assertNull(characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 10, happiness = 10))
+        assertEquals(
+            BubbleType.CLEAN,
+            characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 10, happiness = 10, cleanliness = 9)
+        )
+
+        assertNull(characterTibimo.resolveBubble(isHappy = false, hunger = 10, thirst = 10, happiness = 10, cleanliness = 10))
     }
 }

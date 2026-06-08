@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 class TamagotchiViewModel : ViewModel() {
     private val character = Character()
     val characterTibimo = CharacterTibimo()
+
     private val offlineProgressCalculator = OfflineProgressCalculator()
     private lateinit var preferences: CharacterPreferences
     private lateinit var dailyStepGoalManager: DailyStepGoalManager

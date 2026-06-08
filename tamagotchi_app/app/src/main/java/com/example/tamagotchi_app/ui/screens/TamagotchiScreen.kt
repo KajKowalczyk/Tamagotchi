@@ -72,14 +72,16 @@ fun TamagotchiScreen(
         fatigue = stats.fatigue,
         hunger = stats.hunger,
         thirst = stats.thirst,
-        happiness = stats.happiness
+        happiness = stats.happiness,
+        cleanliness = stats.cleanliness
     )
 
     val activeBubble = characterTibimo.resolveBubble(
         isHappy = isHappy,
         hunger = stats.hunger,
         thirst = stats.thirst,
-        happiness = stats.happiness
+        happiness = stats.happiness,
+        cleanliness = stats.cleanliness
     )
 
     Column(

@@ -236,6 +236,9 @@ fun TamagotchiDevice(
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp)
                         ) {
+                            TamagotchiButton(R.drawable.button_clean, "Clean") {
+                                onClean(); showButtons = false
+                            }
                             TamagotchiButton(R.drawable.button_sleep, "Sleep") {
                                 onSleep(); showButtons = false
                             }
@@ -332,7 +335,8 @@ fun ThoughtBubble(bubble: BubbleType?) {
         val icon = when (bubble) {
             BubbleType.FOOD  -> R.drawable.thought_food
             BubbleType.WATER -> R.drawable.thought_drink
-            BubbleType.WALK  -> R.drawable.thought_drink2
+            BubbleType.SLEEP  -> R.drawable.thought_drink2
+            BubbleType.CLEAN  -> R.drawable.thought_clean
             null             -> return@AnimatedVisibility
         }
         Image(
