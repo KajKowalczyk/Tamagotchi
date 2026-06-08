@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 
+// Planuje i anuluje alarmy systemowe wywołujące powiadomienia.
 class AlarmScheduler {
+    // Ustawia dokładny alarm, który wyzwoli się w podanym czasie.
     fun triggerAtMillis(context: Context, time: Long, alarmType: AlarmType) {
         val intent = Intent(
             context,
@@ -23,7 +25,7 @@ class AlarmScheduler {
         )
         val alarmManager =
             context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        //Sprawdzenie API
+        // Sprawdzenie wersji API
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             !alarmManager.canScheduleExactAlarms()
         ) {
@@ -40,6 +42,7 @@ class AlarmScheduler {
             pendingIntent
         )
     }
+    // Anuluje wcześniej zaplanowany alarm danego typu.
     fun cancelAlarm(context: Context, alarmType: AlarmType){
         val intent = Intent(context, ReminderReceiver::class.java).apply{
             action = "ACTION_SET_EXACT_ALARM"

@@ -15,8 +15,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-// Wybiera zestaw klatek animacji na podstawie etapu zycia i aktualnego nastroju Tibimo
-// Dzieki temu UI moze sterowac postacia przez proste enumy zamiast bezposrednio wybierac grafiki
+// Wybiera zestaw klatek animacji na podstawie etapu życia i aktualnego nastroju Tibimo.
+// Dzięki temu UI może sterować postacią przez proste enumy zamiast bezpośrednio wybierać grafiki.
 @Composable
 fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
 
@@ -47,11 +47,11 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
     LaunchedEffect(state, lifeStage) {
         while (true) {
             if (state == TibimoMood.IDLE) {
-                // W stanie bezczynnosci Tibimo czasem przesuwa sie lekko w bok, zeby postac nie wygladala na calkiem statyczna
+                // W stanie bezczynności Tibimo czasem przesuwa się lekko w bok, żeby postać nie wyglądała na całkiem statyczną.
 
                 if ((1..100).random() <= 50) {
                     val targetOffset = ((-20)..20).random().dp
-                    // Ruch jest rozbity na male kroki
+                    // Ruch jest rozbity na małe kroki.
                     val steps = 10
                     val currentVal = offsetX.value
                     val diff = (targetOffset.value - currentVal) / steps
@@ -61,16 +61,16 @@ fun AnimatedTibimo(state: TibimoMood, lifeStage: TibimoLifeStage) {
                     }
                 }
 
-                // Animacja idle odtwarza sie raz, po czym postac wraca do pierwszej klatki
+                // Animacja idle odtwarza się raz, po czym postać wraca do pierwszej klatki.
                 for (i in 0 until frames.size) {
                     currentFrame = i
                     delay(200)
                 }
-                // Losowa pauza sprawia dzięki której Tibimo się nie zapętla
+                // Losowa pauza sprawia, że Tibimo się nie zapętla.
                 currentFrame = 0
                 delay((3000..6000).random().toLong())
             } else {
-                // Pozostale nastroje animuja sie ciagle i bez bocznego przesuniecia
+                // Pozostałe nastroje animują się ciągle i bez bocznego przesunięcia.
                 offsetX = 0.dp
                 delay(175)
                 currentFrame = (currentFrame + 1) % frames.size

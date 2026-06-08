@@ -34,6 +34,7 @@ class TamagotchiViewModel : ViewModel() {
     private var thirstTimer = 0
     private var happinessTimer = 0
     private var fatigueTimer = 0
+    private var ageTimer = 0
     private var saveTimer = 0
     private var gameLoopStarted = false
 
@@ -88,6 +89,7 @@ class TamagotchiViewModel : ViewModel() {
         cleanlinessTimer++
         thirstTimer++
         fatigueTimer++
+        ageTimer++
         saveTimer++
 
         if (happinessTimer >= 300) {
@@ -113,6 +115,11 @@ class TamagotchiViewModel : ViewModel() {
         if (fatigueTimer >= 60) {
             character.fatigueTick()
             fatigueTimer = 0
+        }
+
+        if (ageTimer >= 86400) {
+            character.aging()
+            ageTimer = 0
         }
 
         refreshStats()

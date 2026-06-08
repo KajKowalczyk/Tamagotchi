@@ -2,6 +2,7 @@ package com.example.tamagotchi_app.data
 
 import java.time.LocalDate
 
+// Pełny stan gry wczytywany z SharedPreferences przy uruchomieniu aplikacji.
 data class CharacterSaveState(
     val hunger: Int = 50,
     val thirst: Int = 50,

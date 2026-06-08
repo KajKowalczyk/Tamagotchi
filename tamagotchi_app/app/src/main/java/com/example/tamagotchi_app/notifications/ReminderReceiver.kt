@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
+// Odbiera zdarzenia alarmu systemowego i wyświetla odpowiednie powiadomienie.
 class ReminderReceiver : BroadcastReceiver(){
     override fun onReceive(context: Context?, intent: Intent?) {
         if(intent?.action == "ACTION_SET_EXACT_ALARM"){

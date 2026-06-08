@@ -4,9 +4,11 @@ import android.content.SharedPreferences
 import com.example.tamagotchi_app.character.Character
 import java.time.LocalDate
 
+// Odpowiada za zapis i odczyt stanu gry w SharedPreferences.
 class CharacterPreferences(
     private val prefs: SharedPreferences
 ) {
+    // Zapisuje aktualny stan postaci i ustawienia kroków do SharedPreferences.
     fun saveData(
         character: Character,
         steps: Float,
@@ -35,11 +37,13 @@ class CharacterPreferences(
             apply()
         }
     }
+    // Zapisuje czas zamknięcia aplikacji, by obliczyć postęp offline.
     fun saveClosingTime() {
         prefs.edit()
             .putLong("closingTime", System.currentTimeMillis())
             .apply()
     }
+    // Wczytuje zapisany stan gry i uzupełnia nim statystyki postaci.
     fun loadData(character: Character): CharacterSaveState {
         character.hunger = prefs.getInt("hunger", 50)
         character.thirst = prefs.getInt("thirst", 50)

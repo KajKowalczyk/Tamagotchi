@@ -1,5 +1,6 @@
 package com.example.tamagotchi_app.notifications
 
+// Definiuje wszystkie typy alarmów wraz z progami statystyk i częstotliwością ticków.
 enum class AlarmType(
     val requestCode: Int,
     val notificationId: Int,
@@ -13,7 +14,7 @@ enum class AlarmType(
         requestCode = 1,
         notificationId = 1,
         title = "Tamagotchi",
-        message = "Jestem głodny",
+        message = "Nakarm mnie, jestem głodny!",
         threshold = 10,
         tickSeconds = 5,
         direction = AlarmDirection.DECREASES
@@ -22,7 +23,7 @@ enum class AlarmType(
         requestCode = 2,
         notificationId = 2,
         title = "Tamagotchi",
-        message = "Chce mi się pić",
+        message = "Jestem odwodniony, daj mi pić!",
         threshold = 10,
         tickSeconds = 5,
         direction = AlarmDirection.DECREASES
@@ -31,7 +32,7 @@ enum class AlarmType(
         requestCode = 3,
         notificationId = 3,
         title = "Tamagotchi",
-        message = "Trzeba mnie umyć",
+        message = "Jestem brudny, umyj mnie proszę!",
         threshold = 10,
         tickSeconds = 5,
         direction = AlarmDirection.DECREASES
@@ -40,7 +41,7 @@ enum class AlarmType(
         requestCode = 4,
         notificationId = 4,
         title = "Tamagotchi",
-        message = "Pobaw się ze mną",
+        message = "Jest mi smutno, wyprowadź mnie!",
         threshold = 10,
         tickSeconds = 3,
         direction = AlarmDirection.DECREASES
@@ -49,12 +50,13 @@ enum class AlarmType(
         requestCode = 5,
         notificationId = 5,
         title = "Tamagotchi",
-        message = "Jestem zmęczony",
+        message = "Jestem zmęczony, połóż mnie do spania!",
         threshold = 20,
         tickSeconds = 15,
         direction = AlarmDirection.DECREASES
     )
 }
+// Określa kierunek zmiany statystyki obserwowanej przez alarm.
 enum class AlarmDirection {
     DECREASES,
     INCREASES

@@ -9,7 +9,7 @@ enum class TibimoLifeStage { BABY, TODDLER, ADULT }
 enum class BubbleType { FOOD, WATER, SLEEP, CLEAN }
 
 // Zamienia surowe statystyki postaci na informacje potrzebne interfejsowi:
-// etap zycia, nastroj oraz dymek z najpilniejsza potrzeba.
+// etap życia, nastrój oraz dymek z najpilniejszą potrzebą.
 class CharacterTibimo {
     val sadness_Meter = 10
     val sleep_Meter = 10

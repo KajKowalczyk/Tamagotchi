@@ -37,7 +37,8 @@ class OfflineProgressCalculatorTest {
             cleanliness = 15,
             thirst = 20,
             happiness = 25,
-            fatigue = 30
+            fatigue = 30,
+            age = 0
         )
 
         calculator.applyOfflineTicks(character, ticks)
@@ -59,7 +60,8 @@ class OfflineProgressCalculatorTest {
             cleanliness = 100,
             thirst = 100,
             happiness = 100,
-            fatigue = 200
+            fatigue = 200,
+            age = 0
         )
 
         calculator.applyOfflineTicks(character, ticks)

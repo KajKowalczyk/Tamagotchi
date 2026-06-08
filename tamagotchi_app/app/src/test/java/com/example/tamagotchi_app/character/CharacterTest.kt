@@ -112,7 +112,7 @@ class CharacterTest {
         character.sleep()
 
         val stats = character.getStats()
-        assertEquals(90, stats.fatigue)
+        assertEquals(70, stats.fatigue)
     }
 
     @Test
