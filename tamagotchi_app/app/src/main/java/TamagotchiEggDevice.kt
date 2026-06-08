@@ -1,35 +1,44 @@
 package com.example.tamagotchi_app
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.tamagotchi_app.character.CharacterStats
+import kotlinx.coroutines.delay
 
 @Composable
 fun TamagotchiDevice(
+    stats: CharacterStats,
     petState:     TibimoMood,
     activeBubble: BubbleType?,
     lifeStage:    TibimoLifeStage,
@@ -43,6 +52,7 @@ fun TamagotchiDevice(
 
 
     var showButtons by remember { mutableStateOf(false) }
+    var showStats by remember { mutableStateOf(false) }
 
 
     Box(
@@ -63,6 +73,8 @@ fun TamagotchiDevice(
                 .offset(y = 5.dp),
             contentScale = ContentScale.FillBounds
         )
+
+
 
         // Tlo urzadzenia, na ktorym wyswietlane sa zwierzak, dymek i przyciski akcji.
         Image(
@@ -92,6 +104,15 @@ fun TamagotchiDevice(
             ) {
                 ThoughtBubble(activeBubble)
             }
+        }
+
+        AnimatedVisibility(
+            visible = showStats,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.Center)
+        ) {
+            StatsOverlay(stats) { showStats = false }
         }
 
 
@@ -134,11 +155,59 @@ fun TamagotchiDevice(
                         TamagotchiButton(R.drawable.button_sleep, "Sleep") {
                             onSleep(); showButtons = false
                         }
+                        TamagotchiButton(R.drawable.button_statistics, "Stats") {
+                            showStats = !showStats; showButtons = false
+                        }
 
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+fun StatsOverlay(stats: CharacterStats, onClose: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .width(242.dp)
+            .height(184.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White.copy(alpha = 0.9f))
+            .clickable { onClose() }
+            .padding(8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(text = "STATISTICS", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            
+            StatBar(label = "Hunger", value = stats.hunger / 100f)
+            StatBar(label = "Thirst", value = stats.thirst / 100f)
+            StatBar(label = "Fatigue", value = stats.fatigue / 100f)
+            StatBar(label = "Happy", value = stats.happiness / 100f)
+            StatBar(label = "Clean", value = stats.cleanliness / 100f)
+            
+            Text(text = "Age: ${stats.age} | Weight: ${stats.weight}", fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+fun StatBar(label: String, value: Float) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = label, fontSize = 10.sp)
+        LinearProgressIndicator(
+            progress = { value.coerceIn(0f, 1f) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp)),
+            color = Color(0xFFFF69B4),
+            trackColor = Color.LightGray
+        )
     }
 }
 
@@ -158,7 +227,7 @@ fun ThoughtBubble(bubble: BubbleType?) {
         }
         Image(
             painter            = painterResource(id = icon),
-            contentDescription = "Speech bubble ${bubble?.name}",
+            contentDescription = "Speech bubble ${bubble.name}",
             modifier           = Modifier.size(60.dp)
         )
 

@@ -76,6 +76,7 @@ fun TamagotchiScreen(
     ) {
         //TamagotchiDevice bierze faktyczne funkcje z Character i se wpisuje
         TamagotchiDevice(
+            stats = stats,
             petState = tibimoMood,
             activeBubble = activeBubble,
             lifeStage = lifeStage,
@@ -87,14 +88,7 @@ fun TamagotchiScreen(
             onClean = onClean,
 
             )
-        Text(text = "Tamagotchi Status:")
-        Text(text = "Głód: ${stats.hunger}")
-        Text(text = "Nawodnienie: ${stats.thirst}")
-        Text(text = "Szczęście: ${stats.happiness}")
-        Text(text = "Zmęczenie: ${stats.fatigue}")
-        Text(text = "Wiek: ${stats.age}")
-        Text(text = "Waga: ${stats.weight}")
-        Text(text = "Czystość: ${stats.cleanliness}")
+
 
         Spacer(modifier = Modifier.height(16.dp))
 
