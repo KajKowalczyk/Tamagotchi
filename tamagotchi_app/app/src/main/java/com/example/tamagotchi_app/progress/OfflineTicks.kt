@@ -1,5 +1,6 @@
 package com.example.tamagotchi_app.progress
 
+// Przechowuje liczbę ticków każdej statystyki naliczonych podczas nieobecności gracza.
 data class OfflineTicks(
     val hunger: Int,
     val cleanliness: Int,

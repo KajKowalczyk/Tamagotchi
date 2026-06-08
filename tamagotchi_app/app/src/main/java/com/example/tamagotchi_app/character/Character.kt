@@ -8,7 +8,7 @@ open class Character {
     var cleanliness: Int = 50
     var age: Int = 0
     var weight: Int = 5
-    //spadek statystyk
+    // Spadek statystyk
     fun hungerTick(){
         hunger = (hunger - 1).coerceIn(0, 100)
     }
@@ -26,14 +26,14 @@ open class Character {
         cleanliness = (cleanliness - 1).coerceIn(0, 100)
     }
 
-    //funkcja odpowiedzialna za karmienie
+    // Funkcja odpowiedzialna za karmienie
     fun feed() {
         hunger = (hunger + 10).coerceIn(0, 100)
         happiness = (happiness + 5).coerceIn(0, 100)
         weight += 1
     }
 
-    //funkcja odpowiedzialna za nawodnienie
+    // Funkcja odpowiedzialna za nawodnienie
     fun drink() {
         thirst = (thirst + 10).coerceIn(0, 100)
         happiness = (happiness + 2).coerceIn(0, 100)
@@ -42,7 +42,7 @@ open class Character {
         cleanliness = (cleanliness + 10).coerceIn(0, 100)
         happiness = (happiness + 2).coerceIn(0, 100)
     }
-    // wbijanie statystyk chodzeniem
+    // Wbijanie statystyk chodzeniem
     fun rewardForWalking(rewardCount: Int) {
         happiness = (happiness + rewardCount * 5).coerceIn(0, 100)
         fatigue = (fatigue - rewardCount * 2).coerceIn(0, 100)
@@ -50,18 +50,15 @@ open class Character {
     fun rewardForDailyGoal() {
         happiness = (happiness + 20).coerceIn(0, 100)
     }
-    //funkcja odpowiedzialna za spanie
+    // Funkcja odpowiedzialna za spanie
     fun sleep() {
         fatigue = (fatigue + 20).coerceIn(0, 100)
     }
-    //Funkcja jeszcze nie ma zastosowania, dodać trzeba aby w końcu dodawało wiek, który będzie wpływał
-    //Na szybkość spadania statystyk oraz żeby podpiąć wygląd dziecka/doroslego/starego
-    //1 rok = 1 dzień IRL
-    //zrobic jak marcelina wroci
+    // Funkcja dodająca wiek
     fun aging() {
         age += 1
     }
-//Wypluwanie wartości statystyk
+    // Zwracanie wartości statystyk
     fun getStats(): CharacterStats {
         return CharacterStats(
             hunger = hunger,

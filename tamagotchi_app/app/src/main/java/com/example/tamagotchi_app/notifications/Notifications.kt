@@ -10,8 +10,10 @@ import androidx.core.app.NotificationCompat
 import com.example.tamagotchi_app.MainActivity
 import com.example.tamagotchi_app.R
 
+// Wyświetla i anuluje powiadomienia systemowe dla aplikacji.
 class Notifications(private val context: Context) {
 
+    // Wyświetla powiadomienie z podanym tytułem i treścią.
     fun showNotification(
         notificationId: Int,
         title: String,
@@ -42,6 +44,7 @@ class Notifications(private val context: Context) {
         manager.notify(notificationId, notification)
     }
 
+    // Tworzy kanał powiadomień, wymagany od Androida 8.0.
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
@@ -53,6 +56,7 @@ class Notifications(private val context: Context) {
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)
     }
+    // Anuluje powiadomienie o podanym ID.
     fun cancelNotification(notificationId: Int) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.cancel(notificationId)

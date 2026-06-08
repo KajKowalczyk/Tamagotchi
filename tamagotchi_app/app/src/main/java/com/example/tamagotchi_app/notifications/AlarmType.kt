@@ -1,5 +1,6 @@
 package com.example.tamagotchi_app.notifications
 
+// Definiuje wszystkie typy alarmów wraz z progami statystyk i częstotliwością ticków.
 enum class AlarmType(
     val requestCode: Int,
     val notificationId: Int,
@@ -55,6 +56,7 @@ enum class AlarmType(
         direction = AlarmDirection.DECREASES
     )
 }
+// Określa kierunek zmiany statystyki obserwowanej przez alarm.
 enum class AlarmDirection {
     DECREASES,
     INCREASES

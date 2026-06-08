@@ -1,5 +1,6 @@
 package com.example.tamagotchi_app.character
 
+// Zapis statystyk postaci przekazywany do UI.
 data class CharacterStats(
     val hunger: Int,
     val thirst: Int,

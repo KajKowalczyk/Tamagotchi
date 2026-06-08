@@ -2,8 +2,10 @@ package com.example.tamagotchi_app.progress
 
 import com.example.tamagotchi_app.character.Character
 
+// Oblicza i stosuje zmiany statystyk wynikające z czasu spędzonego poza grą.
 class OfflineProgressCalculator {
 
+    // Oblicza liczbę ticków dla każdej statystyki na podstawie czasu zamknięcia aplikacji.
     fun calculateOfflineTicks(closingTime: Long): OfflineTicks {
         val elapsedMillis = System.currentTimeMillis() - closingTime
         val elapsedSeconds = maxOf(0L, elapsedMillis / 1000L)
@@ -18,6 +20,7 @@ class OfflineProgressCalculator {
         )
     }
 
+    // Aplikuje wyliczone ticki offline bezpośrednio na statystyki postaci.
     fun applyOfflineTicks(character: Character, ticks: OfflineTicks) {
         character.hunger = (character.hunger - ticks.hunger).coerceIn(0, 100)
         character.cleanliness = (character.cleanliness - ticks.cleanliness).coerceIn(0, 100)

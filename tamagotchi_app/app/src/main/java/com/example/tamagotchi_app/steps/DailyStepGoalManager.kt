@@ -2,6 +2,7 @@ package com.example.tamagotchi_app.steps
 
 import java.time.LocalDate
 
+// Zapis stanu dziennego celu kroków przekazywany do UI.
 data class DailyStepGoalState(
     val steps: Float,
     val lastSensorTotal: Float,
@@ -10,6 +11,7 @@ data class DailyStepGoalState(
     val dailyGoalDate: String
 )
 
+// Zarządza dziennym licznikiem kroków i informuje o osiągnięciu celu.
 class DailyStepGoalManager(
     private var steps: Float = 0f,
     private var lastSensorTotal: Float = -1f,
@@ -18,6 +20,7 @@ class DailyStepGoalManager(
     private var dailyGoalDate: String = LocalDate.now().toString(),
     private val onStateChanged: (DailyStepGoalState) -> Unit = {}
 ) {
+    // Aktualizuje licznik kroków na podstawie odczytu z czujnika i sprawdza, czy cel został osiągnięty.
     fun updateFromTotalSteps(totalSteps: Float): DailyStepGoalState {
         if (resetDailyGoalIfNeeded()) {
             lastSensorTotal = totalSteps
@@ -44,6 +47,7 @@ class DailyStepGoalManager(
         return notifyStateChanged()
     }
 
+    // Ustawia nowy dzienny cel krokowy i sprawdza, czy jest już osiągnięty.
     fun updateGoal(newGoal: Int): DailyStepGoalState {
         resetDailyGoalIfNeeded()
         dailyStepsGoal = newGoal.coerceAtLeast(1)
@@ -54,6 +58,7 @@ class DailyStepGoalManager(
         return notifyStateChanged()
     }
 
+    // Resetuje cel jeśli nastąpiła zmiana dnia i pokazuje aktualny stan.
     fun emitCurrentState(): DailyStepGoalState {
         resetDailyGoalIfNeeded()
         return notifyStateChanged()
@@ -69,6 +74,7 @@ class DailyStepGoalManager(
         )
     }
 
+    // Zeruje licznik kroków i cel, jeśli minął dzień od ostatniego zapisu.
     private fun resetDailyGoalIfNeeded(): Boolean {
         val today = LocalDate.now().toString()
         if (dailyGoalDate != today) {

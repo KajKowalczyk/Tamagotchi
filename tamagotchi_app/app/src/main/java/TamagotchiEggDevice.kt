@@ -123,7 +123,7 @@ fun TamagotchiDevice(
 
 
 
-        // Tlo urzadzenia, na ktorym wyswietlane sa Tibimo, dymek i przyciski akcji.
+        // Tło urządzenia, na którym wyświetlane są Tibimo, dymek i przyciski akcji.
         Image(
             painter = painterResource(id = R.drawable.ui_tamagotchi_pink),
             contentDescription = "tamagotchi device",
@@ -163,8 +163,8 @@ fun TamagotchiDevice(
             }
         }
 
-        // Obszar ekranu urzadzenia: w centrum znajduje sie jajko albo Tibimo,
-        // a w rogu pojawia sie dymek z aktualna potrzeba.
+        // Obszar ekranu urządzenia: w centrum znajduje się jajko albo Tibimo,
+        // a w rogu pojawia się dymek z aktualną potrzebą.
         Box(
             modifier = Modifier
                 .size(200.dp)
@@ -178,7 +178,7 @@ fun TamagotchiDevice(
                 onHatched = onHatched
             )
 
-            // Dymek jest lekko przesuniety nad glowe postaci, zeby nie zaslanial animacji.
+            // Dymek jest lekko przesunięty nad głowę postaci, żeby nie zasłaniał animacji.
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -188,7 +188,7 @@ fun TamagotchiDevice(
             }
         }
 
-        // Obszar dotykowy - użytkownik klikający w jego strefę rozwija menu
+        // Obszar dotykowy – użytkownik klikający w jego strefę rozwija menu.
         Box(
 
             modifier = Modifier
@@ -379,7 +379,7 @@ fun AnimatedEgg(
     var currentFrame by remember { mutableIntStateOf(0) }
 
     // Sekwencja wyklucia przechodzi przez kolejne klatki jajka, a po ostatniej
-    // informuje stan gry, ze Tibimo jest juz wykluty.
+    // informuje stan gry, że Tibimo jest już wykluty.
     LaunchedEffect(isHatched) {
         if (!isHatched) {
             currentFrame = 0
