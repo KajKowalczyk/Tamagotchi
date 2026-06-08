@@ -35,19 +35,19 @@ class TamagotchiIntegrationTest {
         viewModel.hatchEgg()
 
         assertEquals(50, viewModel.stats.value.happiness)
-        assertEquals(0, viewModel.stats.value.fatigue)
+        assertEquals(50, viewModel.stats.value.fatigue)
 
         viewModel.updateSteps(1000f)
         viewModel.updateSteps(1250f)
         assertEquals(250f, viewModel.steps.value, 0f)
         assertEquals(60, viewModel.stats.value.happiness)
-        assertEquals(4, viewModel.stats.value.fatigue)
+        assertEquals(46, viewModel.stats.value.fatigue)
 
         viewModel.updateSteps(9050f)
         assertEquals(8050f, viewModel.steps.value, 0f)
         assertTrue(viewModel.goalReachedToday.value)
         assertEquals(100, viewModel.stats.value.happiness)
-        assertEquals(100, viewModel.stats.value.fatigue)
+        assertEquals(0, viewModel.stats.value.fatigue)
     }
 
     @Test
@@ -62,7 +62,7 @@ class TamagotchiIntegrationTest {
             .putInt("hunger", 10)
             .putInt("thirst", 20)
             .putInt("cleanliness", 30)
-            .putInt("fatigue", 80)
+            .putInt("fatigue", 20)
             .apply()
 
         val viewModel2 = TamagotchiViewModel()
@@ -71,7 +71,7 @@ class TamagotchiIntegrationTest {
         assertEquals(10, viewModel2.stats.value.hunger)
         assertEquals(20, viewModel2.stats.value.thirst)
         assertEquals(30, viewModel2.stats.value.cleanliness)
-        assertEquals(80, viewModel2.stats.value.fatigue)
+        assertEquals(20, viewModel2.stats.value.fatigue)
 
         val happinessBeforeFeed = viewModel2.stats.value.happiness
         viewModel2.feed()
@@ -89,7 +89,7 @@ class TamagotchiIntegrationTest {
         assertEquals(happinessBeforeClean + 2, viewModel2.stats.value.happiness)
 
         viewModel2.sleep()
-        assertEquals(40, viewModel2.stats.value.fatigue)
+        assertEquals(60, viewModel2.stats.value.fatigue)
     }
 
     @Test
@@ -106,7 +106,7 @@ class TamagotchiIntegrationTest {
         assertEquals(49, viewModel.stats.value.hunger)
         assertEquals(49, viewModel.stats.value.thirst)
         assertEquals(49, viewModel.stats.value.cleanliness)
-        assertEquals(0, viewModel.stats.value.fatigue)
+        assertEquals(50, viewModel.stats.value.fatigue)
 
         repeat(40) {
             viewModel.tick()
@@ -141,6 +141,6 @@ class TamagotchiIntegrationTest {
         assertEquals(38, viewModel.stats.value.thirst)
         assertEquals(38, viewModel.stats.value.cleanliness)
         assertEquals(30, viewModel.stats.value.happiness)
-        assertEquals(11, viewModel.stats.value.fatigue)
+        assertEquals(9, viewModel.stats.value.fatigue)
     }
 }

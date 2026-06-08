@@ -46,7 +46,7 @@ class OfflineProgressCalculatorTest {
         assertEquals(35, character.cleanliness)
         assertEquals(30, character.thirst)
         assertEquals(25, character.happiness)
-        assertEquals(30, character.fatigue)
+        assertEquals(20, character.fatigue)
     }
 
     @Test
@@ -68,6 +68,6 @@ class OfflineProgressCalculatorTest {
         assertEquals(0, character.cleanliness)
         assertEquals(0, character.thirst)
         assertEquals(0, character.happiness)
-        assertEquals(100, character.fatigue)
+        assertEquals(0, character.fatigue)
     }
 }

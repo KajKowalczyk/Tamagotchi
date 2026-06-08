@@ -12,7 +12,7 @@ enum class BubbleType { FOOD, WATER, WALK }
 // etap zycia, nastroj oraz dymek z najpilniejsza potrzeba.
 class CharacterTibimo {
     val sadness_Meter = 10
-    val sleep_Meter = 90
+    val sleep_Meter = 10
     val baby_Age = 10
     val child_Age = 30
 
@@ -30,7 +30,7 @@ class CharacterTibimo {
         happiness: Int
     ): TibimoMood = when {
         isHappy                                -> TibimoMood.HAPPY
-        fatigue > sleep_Meter                  -> TibimoMood.SLEEP
+        fatigue < sleep_Meter                  -> TibimoMood.SLEEP
         hunger < sadness_Meter || thirst < sadness_Meter
                 || happiness < sadness_Meter   -> TibimoMood.SAD
         else                                   -> TibimoMood.IDLE

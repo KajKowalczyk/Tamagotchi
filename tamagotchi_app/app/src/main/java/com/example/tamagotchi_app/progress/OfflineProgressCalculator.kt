@@ -22,6 +22,6 @@ class OfflineProgressCalculator {
         character.cleanliness = (character.cleanliness - ticks.cleanliness).coerceIn(0, 100)
         character.thirst = (character.thirst - ticks.thirst).coerceIn(0, 100)
         character.happiness = (character.happiness - ticks.happiness).coerceIn(0, 100)
-        character.fatigue = (character.fatigue + ticks.fatigue).coerceIn(0, 100)
+        character.fatigue = (character.fatigue - ticks.fatigue).coerceIn(0, 100)
     }
 }

@@ -6,7 +6,7 @@ data class CharacterSaveState(
     val hunger: Int = 50,
     val thirst: Int = 50,
     val happiness: Int = 50,
-    val fatigue: Int = 0,
+    val fatigue: Int = 50,
     val age: Int = 0,
     val weight: Int = 5,
     val cleanliness: Int = 50,

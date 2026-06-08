@@ -37,7 +37,7 @@ class CharacterTibimoTest {
             TibimoMood.SLEEP,
             characterTibimo.CheckCurrentTibimoState(
                 isHappy = false,
-                fatigue = 91,
+                fatigue = 9,
                 hunger = 5,
                 thirst = 5,
                 happiness = 5
