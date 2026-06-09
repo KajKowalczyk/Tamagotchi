@@ -51,7 +51,7 @@ fun TamagotchiScreen(
     var forceIdleAfterStopWalking by remember { mutableStateOf(false) }
     LaunchedEffect(isHappy) {
         if (isHappy) {
-            delay(2000)
+            delay(1000)
             isHappy = false
         }
     }

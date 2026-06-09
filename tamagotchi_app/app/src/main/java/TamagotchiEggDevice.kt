@@ -335,7 +335,7 @@ fun ThoughtBubble(bubble: BubbleType?) {
         val icon = when (bubble) {
             BubbleType.FOOD  -> R.drawable.thought_food
             BubbleType.WATER -> R.drawable.thought_drink
-            BubbleType.SLEEP  -> R.drawable.thought_drink2
+            BubbleType.SLEEP  -> R.drawable.thought_sleep
             BubbleType.CLEAN  -> R.drawable.thought_clean
             null             -> return@AnimatedVisibility
         }
